@@ -209,7 +209,7 @@ Note: For troubleshooting, enable **Show debug panel** and **Persist WS frames t
 
 - **Development**: Built following [OctoPrint Plugin Guidelines](https://docs.octoprint.org/en/main/plugins/index.html)
 - **Protocol References**: [BIQU-Panda-Breath-Mod](https://github.com/jeng37/BIQU-Panda-Breath-Mod), [chamber_control](https://github.com/bula87/chamber_control)
-- **Contributors**: See [AUTHORS.md](AUTHORS.md)
+- **Author and maintainer**: [Ajimaru](https://github.com/Ajimaru)
 
 ## 100% Badge Coverage
 

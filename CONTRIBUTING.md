@@ -26,7 +26,7 @@ python -m pip install -e .[develop]
 ```bash
 pytest
 python -m build --sdist --wheel
-./.development/compile_translations.sh
+bash .scripts/compile_translations.sh   # Babel: extract, update, compile
 ```
 
 ## Pull Requests

@@ -18,6 +18,8 @@ import sys
 import threading
 import time
 import urllib.parse
+from importlib.metadata import PackageNotFoundError
+from importlib.metadata import version as _pkg_version
 from typing import TYPE_CHECKING
 from urllib.error import URLError
 from urllib.request import urlopen
@@ -30,7 +32,6 @@ from octoprint.access.permissions import Permissions
 from octoprint.events import Events
 from octoprint.util import RepeatedTimer
 
-from ._version import VERSION as PLUGIN_VERSION
 from .controller import (
     DEVICE_DRY_TARGET_MAX,
     DEVICE_DRY_TARGET_MIN,
@@ -42,6 +43,12 @@ from .controller import (
 from .frame_log import FrameLog
 from .mqtt_bridge import MqttBridge, paho_available
 from .protocol import PandaProtocolAdapter
+
+# Version lives in pyproject.toml; read it back from the package metadata.
+try:
+    PLUGIN_VERSION = _pkg_version("OctoPrint-PandaBreath")
+except PackageNotFoundError:
+    PLUGIN_VERSION = "0.0.0+unknown"
 
 # Minimum device firmware that exposes the MQTT control interface.
 MQTT_MIN_FW = (1, 0, 4)
