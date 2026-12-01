@@ -49,8 +49,7 @@ $(function () {
             if (!tv || !tv.temperatures) return false;
             var temps = ko.unwrap(tv.temperatures) || {};
             for (var name in temps) {
-                if (!Object.prototype.hasOwnProperty.call(temps, name))
-                    continue;
+                if (!Object.prototype.hasOwnProperty.call(temps, name)) continue;
                 if (!match(name)) continue;
                 var entry = temps[name];
                 if (!entry) continue;
@@ -193,9 +192,7 @@ $(function () {
             if (cb) cb.disabled = !supported;
             var warn = document.getElementById("pandabreath_mqtt_unsupported");
             if (warn) warn.style.display = supported ? "none" : "";
-            var hintEl = document.getElementById(
-                "pandabreath_mqtt_broker_hint",
-            );
+            var hintEl = document.getElementById("pandabreath_mqtt_broker_hint");
             if (hintEl) {
                 var b = self.mqttDeviceBroker();
                 if (b && b.ip) {
@@ -239,9 +236,7 @@ $(function () {
         });
         self.mqttBridgeStateDisplay = ko.pureComputed(function () {
             if (!readPbSetting("mqtt_enabled")) return gettext("disabled");
-            return self.mqttActive()
-                ? gettext("active")
-                : gettext("enabled, waiting");
+            return self.mqttActive() ? gettext("active") : gettext("enabled, waiting");
         });
         self.mqttSupportBadgeCss = ko.pureComputed(function () {
             return {
@@ -315,8 +310,7 @@ $(function () {
             var d = self.diagnostics();
             if (!d.printer_name && !d.printer_host) return "—";
             var hostport =
-                (d.printer_host || "?") +
-                (d.printer_port ? ":" + d.printer_port : "");
+                (d.printer_host || "?") + (d.printer_port ? ":" + d.printer_port : "");
             return (d.printer_name || "?") + " @ " + hostport;
         });
         // Mirror the bound-printer summary into the Settings dialog the
@@ -324,9 +318,7 @@ $(function () {
         // SettingsViewModel binding scope, so plain DOM is simpler than
         // wiring a second Knockout root.
         self.pairedPrinterDisplay.subscribe(function (value) {
-            var el = document.getElementById(
-                "pandabreath_paired_printer_inline",
-            );
+            var el = document.getElementById("pandabreath_paired_printer_inline");
             if (el) el.textContent = value || gettext("not bound");
         });
         // True when we actually have pairing info from the device.
@@ -634,19 +626,13 @@ $(function () {
                 // Edge: reconnect just completed (offline → online again).
                 // Release the apply-button lockout that scheduleAutoRefresh
                 // set so the user can resume issuing writes.
-                if (
-                    !wasConnected &&
-                    state.connected &&
-                    self.reconnectPending()
-                ) {
+                if (!wasConnected && state.connected && self.reconnectPending()) {
                     self.reconnectPending(false);
                 }
             }
             if ("observe_only" in state) self.observeOnly(!!state.observe_only);
-            if ("drying_prepared" in state)
-                self.dryingPrepared(!!state.drying_prepared);
-            if ("drying_locked" in state)
-                self.dryingLocked(!!state.drying_locked);
+            if ("drying_prepared" in state) self.dryingPrepared(!!state.drying_prepared);
+            if ("drying_locked" in state) self.dryingLocked(!!state.drying_locked);
             if ("gcode_hook_effective" in state)
                 self.gcodeHookEffective(state.gcode_hook_effective !== false);
             if ("fw_version" in state) self.fwVersion(state.fw_version);
@@ -702,19 +688,13 @@ $(function () {
                 }
             }
             if ("printer_type" in state) self.printerType(state.printer_type);
-            if ("printer_state" in state)
-                self.printerState(state.printer_state);
-            if ("mqtt_supported" in state)
-                self.mqttSupported(!!state.mqtt_supported);
+            if ("printer_state" in state) self.printerState(state.printer_state);
+            if ("mqtt_supported" in state) self.mqttSupported(!!state.mqtt_supported);
             if ("mqtt_active" in state) self.mqttActive(!!state.mqtt_active);
             if ("diagnostics" in state && state.diagnostics) {
                 // Merge so a slim status frame doesn't blow away the
                 // network/pairing fields we got from the initial pull.
-                var merged = $.extend(
-                    {},
-                    self.diagnostics(),
-                    state.diagnostics,
-                );
+                var merged = $.extend({}, self.diagnostics(), state.diagnostics);
                 self.diagnostics(merged);
                 // Surface the broker the device itself reports (ha_* keys
                 // from the WS snapshot) for the MQTT settings auto-prefill.
@@ -735,8 +715,7 @@ $(function () {
                             tsDisplay: r.ts
                                 ? new Date(r.ts * 1000).toLocaleTimeString()
                                 : "—",
-                            okDisplay:
-                                r.ok === 1 ? "OK" : r.ok === 0 ? "FAIL" : "—",
+                            okDisplay: r.ok === 1 ? "OK" : r.ok === 0 ? "FAIL" : "—",
                         });
                     }),
                 );
@@ -772,10 +751,7 @@ $(function () {
             if ("frame_log" in state && state.frame_log) {
                 self.applyFrameLogStatus(state.frame_log);
             }
-            if (
-                "custom_presets" in state &&
-                Array.isArray(state.custom_presets)
-            ) {
+            if ("custom_presets" in state && Array.isArray(state.custom_presets)) {
                 self.customPresets(state.custom_presets);
             }
         };
@@ -798,8 +774,7 @@ $(function () {
                 sizeDisplay: fmtBytes(entry.size),
                 mtimeDisplay: fmtMtime(entry.mtime),
                 downloadUrl:
-                    "plugin/pandabreath/frame_logs/" +
-                    encodeURIComponent(entry.name),
+                    "plugin/pandabreath/frame_logs/" + encodeURIComponent(entry.name),
             };
         };
         self.applyFrameLogStatus = function (status) {
@@ -809,16 +784,12 @@ $(function () {
             self.frameLogFiles(files);
         };
         self.refreshFrameLog = function () {
-            $.get("plugin/pandabreath/frame_logs").done(
-                self.applyFrameLogStatus,
-            );
+            $.get("plugin/pandabreath/frame_logs").done(self.applyFrameLogStatus);
         };
         self.deleteFrameLog = function (file) {
             if (!window.confirm(gettext("Delete ") + file.name + "?")) return;
             $.ajax({
-                url:
-                    "plugin/pandabreath/frame_logs/" +
-                    encodeURIComponent(file.name),
+                url: "plugin/pandabreath/frame_logs/" + encodeURIComponent(file.name),
                 method: "DELETE",
             }).done(self.applyFrameLogStatus);
         };
@@ -877,22 +848,14 @@ $(function () {
         // The chart sits inside the Overview sub-tab. Re-render whenever
         // that pane is shown so Flot has correct dimensions after the
         // user switches back from another sub-tab.
-        $(document).on(
-            "shown",
-            'a[href="#pandabreath_sub_status"]',
-            function () {
-                self.renderChart();
-            },
-        );
+        $(document).on("shown", 'a[href="#pandabreath_sub_status"]', function () {
+            self.renderChart();
+        });
         // Pull the frame-log file list when the user opens the Debug tab,
         // so it reflects new daily files without a full status refresh.
-        $(document).on(
-            "shown",
-            'a[href="#pandabreath_sub_debug"]',
-            function () {
-                self.refreshFrameLog();
-            },
-        );
+        $(document).on("shown", 'a[href="#pandabreath_sub_debug"]', function () {
+            self.refreshFrameLog();
+        });
 
         // Cap on client-side incremental history. Matches the backend
         // ring size — older samples fall off the front as new ones arrive.
@@ -922,11 +885,7 @@ $(function () {
                 ) {
                     _lastSampleAt = now;
                     var arr = self.history();
-                    arr.push([
-                        now / 1000,
-                        snap.chamber_temp,
-                        snap.target_temp || 0,
-                    ]);
+                    arr.push([now / 1000, snap.chamber_temp, snap.target_temp || 0]);
                     if (arr.length > MAX_UI_HISTORY) {
                         arr = arr.slice(-MAX_UI_HISTORY);
                     }
@@ -935,8 +894,7 @@ $(function () {
             } else if (message.kind === "latest_fw") {
                 if (message.latest_fw_version)
                     self.latestFwVersion(message.latest_fw_version);
-                if (message.latest_fw_url)
-                    self.latestFwVersionUrl(message.latest_fw_url);
+                if (message.latest_fw_url) self.latestFwVersionUrl(message.latest_fw_url);
             } else if (message.kind === "frame") {
                 if (!self.debugPanelEnabled()) return;
                 var entry = withDisplay({
@@ -971,10 +929,7 @@ $(function () {
                     self.filterThresholdInputFocused(false);
                     self.dryTargetInputFocused(false);
                     self.dryTimerInputFocused(false);
-                    if (
-                        self.targetTemp() !== null &&
-                        self.targetTemp() !== undefined
-                    ) {
+                    if (self.targetTemp() !== null && self.targetTemp() !== undefined) {
                         self.targetInput(self.targetTemp());
                     }
                     if (
@@ -989,10 +944,7 @@ $(function () {
                     ) {
                         self.heaterThresholdInput(self.bedTempLimit());
                     }
-                    if (
-                        self.dryTarget() !== null &&
-                        self.dryTarget() !== undefined
-                    ) {
+                    if (self.dryTarget() !== null && self.dryTarget() !== undefined) {
                         self.dryTargetInput(self.dryTarget());
                     }
                     if (
@@ -1046,11 +998,7 @@ $(function () {
             if (self.reconnectPending()) return;
             self.reconnectPending(true);
             setTimeout(function () {
-                OctoPrint.simpleApiCommand(
-                    "pandabreath",
-                    "refresh_settings",
-                    {},
-                );
+                OctoPrint.simpleApiCommand("pandabreath", "refresh_settings", {});
             }, 1000);
             // After the reconnect has had time to land a fresh snapshot
             // in the controller, pull it via REST with syncInputs=true
@@ -1132,9 +1080,7 @@ $(function () {
         self.deleteCustomPreset = function () {
             var p = self.selectedPreset();
             if (!p || typeof p !== "object") return;
-            if (
-                !window.confirm(gettext("Delete preset") + ' "' + p.name + '"?')
-            ) {
+            if (!window.confirm(gettext("Delete preset") + ' "' + p.name + '"?')) {
                 return;
             }
             post("delete_custom_preset", { name: p.name });
@@ -1312,9 +1258,7 @@ $(function () {
             post("scan_printers");
             new PNotify({
                 title: "Panda Breath",
-                text: gettext(
-                    "Printer scan triggered — refresh in a few seconds.",
-                ),
+                text: gettext("Printer scan triggered — refresh in a few seconds."),
                 type: "info",
             });
         };
@@ -1344,55 +1288,43 @@ $(function () {
         $(document).on("click", "#pandabreath_btn_scan_printers", function () {
             self.scanPrinters();
         });
-        $(document).on(
-            "click",
-            "#pandabreath_btn_refresh_settings",
-            function () {
-                self.refreshSettings();
-            },
-        );
+        $(document).on("click", "#pandabreath_btn_refresh_settings", function () {
+            self.refreshSettings();
+        });
         $(document).on("click", "#pandabreath_mqtt_prefill", function () {
             self.prefillMqttFromDevice();
         });
-        $(document).on(
-            "click",
-            "#pandabreath_btn_delete_frame_logs",
-            function () {
-                if (
-                    !window.confirm(
-                        gettext("Delete all persistent frame logs?"),
-                    )
-                ) {
-                    return;
-                }
-                $.ajax({
-                    url: "plugin/pandabreath/frame_logs",
-                    method: "DELETE",
-                })
-                    .done(function (data) {
-                        if (data && data.status) {
-                            self.applyFrameLogStatus(data.status);
-                        } else {
-                            self.refreshFrameLog();
-                        }
-                        new PNotify({
-                            title: "Panda Breath",
-                            text:
-                                gettext("Deleted ") +
-                                (data.deleted || 0) +
-                                gettext(" frame log file(s)."),
-                            type: "success",
-                        });
-                    })
-                    .fail(function (xhr) {
-                        new PNotify({
-                            title: "Panda Breath",
-                            text: xhr.responseText || gettext("Delete failed"),
-                            type: "error",
-                        });
+        $(document).on("click", "#pandabreath_btn_delete_frame_logs", function () {
+            if (!window.confirm(gettext("Delete all persistent frame logs?"))) {
+                return;
+            }
+            $.ajax({
+                url: "plugin/pandabreath/frame_logs",
+                method: "DELETE",
+            })
+                .done(function (data) {
+                    if (data && data.status) {
+                        self.applyFrameLogStatus(data.status);
+                    } else {
+                        self.refreshFrameLog();
+                    }
+                    new PNotify({
+                        title: "Panda Breath",
+                        text:
+                            gettext("Deleted ") +
+                            (data.deleted || 0) +
+                            gettext(" frame log file(s)."),
+                        type: "success",
                     });
-            },
-        );
+                })
+                .fail(function (xhr) {
+                    new PNotify({
+                        title: "Panda Breath",
+                        text: xhr.responseText || gettext("Delete failed"),
+                        type: "error",
+                    });
+                });
+        });
         // Mirror the frame-log file count into the Settings dialog's
         // summary span, same DOM-subscribe pattern as the firmware row.
         self.frameLogFiles.subscribe(function (files) {
@@ -1482,10 +1414,7 @@ $(function () {
                                 );
                                 // Aim for ~6 labels; step up so wide windows
                                 // (up to the 30 min buffer) stay readable.
-                                var stepMin = Math.max(
-                                    1,
-                                    Math.ceil(spanMin / 6),
-                                );
+                                var stepMin = Math.max(1, Math.ceil(spanMin / 6));
                                 var ticks = [];
                                 for (var m = 0; m >= -spanMin; m -= stepMin) {
                                     var t = now + m * 60000;
@@ -1496,9 +1425,7 @@ $(function () {
                                 return ticks;
                             },
                             tickFormatter: function (val) {
-                                var minutes = Math.round(
-                                    (val - Date.now()) / 60000,
-                                );
+                                var minutes = Math.round((val - Date.now()) / 60000);
                                 return minutes + " " + gettext("min");
                             },
                         },
