@@ -1,19 +1,23 @@
-# Description
+## What does this change?
 
-## Related Issues
+<!-- A short description of the change. If a linked issue already covers it, just link it. -->
 
-## Type of Change
+Closes #
 
-- [ ] Bugfix
-- [ ] Feature
-- [ ] Docs
-- [ ] Refactor
-- [ ] Security
+## Type of change
+
+- [ ] Bug fix
+- [ ] New feature
+- [ ] Documentation
+- [ ] Refactoring / maintenance
 - [ ] CI
+
+## How was it tested?
+
+<!-- Which OctoPrint version, which Panda Breath firmware, and what you checked. -->
 
 ## Checklist
 
-- [ ] Description of change
-- [ ] Related issue(s)
-- [ ] Tests added / updated
-- [ ] Documentation updated
+- [ ] Existing settings keep working, or the change explains what users need to do
+- [ ] README and docs updated, if the change affects them
+- [ ] Translations updated with `pybabel` (extract, update, compile), if UI strings changed
