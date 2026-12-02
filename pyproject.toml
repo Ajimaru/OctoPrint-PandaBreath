@@ -85,17 +85,6 @@ exclude_lines = [
     "raise NotImplementedError",
 ]
 
-[tool.black]
-line-length = 88
-target-version = ["py39"]
-
-[tool.pydocstyle]
-# Multi-line docstrings put the summary on the second line (D213), matching
-# the convention Codacy's Prospector run enforces. D212 (summary on the first
-# line) is the mutually exclusive alternative, so it is disabled here.
-convention = "pep257"
-add_ignore = "D212"
-
 [tool.pyright]
 # OctoPrint (and its flask/babel stack) is a runtime dependency provided by
 # the host install, not pinned in ``dependencies`` — so it is absent from the
@@ -110,15 +99,3 @@ reportMissingModuleSource = "none"
 # ``None``). Our overrides follow the real contract, so suppress the resulting
 # spurious incompatible-override reports.
 reportIncompatibleMethodOverride = "none"
-
-[tool.pylint.design]
-max-module-lines = 1500
-
-[tool.pylint.main]
-# Skip non-source trees: the editable OctoPrint checkout under .cache, the
-# project's own virtualenvs, and the setuptools build mirror.
-ignore-paths = [
-    "^\\.cache/.*$",
-    "^\\.venv.*?/.*$",
-    "^build/.*$",
-]

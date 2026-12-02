@@ -95,8 +95,7 @@ def validate_custom_preset(name, target, hours):
         raise ValueError("preset target/timer must be numeric") from exc
     if not DEVICE_DRY_TARGET_MIN <= target <= DEVICE_DRY_TARGET_MAX:
         raise ValueError(
-            f"dry target must be {DEVICE_DRY_TARGET_MIN:.0f}-"
-            f"{DEVICE_DRY_TARGET_MAX:.0f}"
+            f"dry target must be {DEVICE_DRY_TARGET_MIN:.0f}-{DEVICE_DRY_TARGET_MAX:.0f}"
         )
     if not DEVICE_DRY_TIMER_MIN <= hours <= DEVICE_DRY_TIMER_MAX:
         raise ValueError(
@@ -398,9 +397,7 @@ class PandabreathPlugin(
                 }
             )
         else:
-            self._logger.warning(
-                "PandaBreath: could not parse latest firmware from docs"
-            )
+            self._logger.warning("PandaBreath: could not parse latest firmware from docs")
 
     def on_shutdown(self):
         """Tear down the watchdog and protocol stack on OctoPrint shutdown."""
@@ -448,8 +445,7 @@ class PandabreathPlugin(
                 "custom_bindings": True,
                 "classes": ["dropdown"],
                 "data_bind": (
-                    "visible: settings.settings.plugins.pandabreath"
-                    ".navbar_estop_enabled"
+                    "visible: settings.settings.plugins.pandabreath.navbar_estop_enabled"
                 ),
             },
         ]
@@ -487,9 +483,7 @@ class PandabreathPlugin(
             {
                 "key": PERMISSION_CONTROL,
                 "name": gettext("Control chamber heater"),
-                "description": gettext(
-                    "Allows changing target, mode and heater state."
-                ),
+                "description": gettext("Allows changing target, mode and heater state."),
                 "default_groups": [ADMIN_GROUP],
                 "roles": ["control"],
                 "dangerous": True,
@@ -497,9 +491,7 @@ class PandabreathPlugin(
             {
                 "key": PERMISSION_ADMIN,
                 "name": gettext("Administer chamber lock"),
-                "description": gettext(
-                    "Allows locking/unlocking the safety interlock."
-                ),
+                "description": gettext("Allows locking/unlocking the safety interlock."),
                 "default_groups": [ADMIN_GROUP],
                 "roles": ["admin"],
                 "dangerous": True,
@@ -874,17 +866,14 @@ class PandabreathPlugin(
             return
         if action == "emergency_stop":
             self._logger.warning(
-                "PandaBreath: refused emergency_stop over MQTT "
-                "(use the WebSocket/navbar)"
+                "PandaBreath: refused emergency_stop over MQTT (use the WebSocket/navbar)"
             )
             return
         if action in ("start_drying",) or (
             action == "set_mode" and data.get("mode") == "dry"
         ):
             if self._printer_is_busy():
-                self._logger.info(
-                    "PandaBreath: MQTT dry command ignored — printer busy"
-                )
+                self._logger.info("PandaBreath: MQTT dry command ignored — printer busy")
                 return
         if not self._apply_control_command(action, data, source="mqtt"):
             self._logger.warning("PandaBreath: unknown MQTT command '%s'", action)
@@ -958,9 +947,7 @@ class PandabreathPlugin(
             state = printer.connection_state
             connector = state.get("connector") if isinstance(state, dict) else None
         except Exception:  # pylint: disable=broad-exception-caught
-            self._logger.debug(
-                "PandaBreath: connector-type probe failed", exc_info=True
-            )
+            self._logger.debug("PandaBreath: connector-type probe failed", exc_info=True)
             return True
         if connector is None:
             return True
@@ -1204,8 +1191,7 @@ class PandabreathPlugin(
             # host is filled in (on_settings_save will restart the stack).
             if transport == "client" and not client_host:
                 self._logger.info(
-                    "PandaBreath: client_host not set — adapter idle "
-                    "until configured"
+                    "PandaBreath: client_host not set — adapter idle until configured"
                 )
                 return
             client_url = self._build_client_url(client_host, tls_enabled)
@@ -1244,8 +1230,7 @@ class PandabreathPlugin(
             self._controller = controller
             adapter.start()
             self._logger.info(
-                "PandaBreath: stack started (transport=%s, bind=%s:%s, "
-                "observe_only=%s)",
+                "PandaBreath: stack started (transport=%s, bind=%s:%s, observe_only=%s)",
                 transport,
                 s.get(["bind_host"]),
                 s.get(["bind_port"]),
@@ -1296,8 +1281,7 @@ class PandabreathPlugin(
             return
         if not paho_available():
             self._logger.warning(
-                "PandaBreath: mqtt_enabled but paho-mqtt not installed — "
-                "bridge inactive."
+                "PandaBreath: mqtt_enabled but paho-mqtt not installed — bridge inactive."
             )
             return
         host = (s.get(["mqtt_host"]) or "").strip()
@@ -1569,16 +1553,10 @@ def __plugin_load__():  # noqa: N807  (mandatory OctoPrint loader hook name)
     # needed.
     impl = PandabreathPlugin()
     module = sys.modules[__name__]
-    setattr(module, "__plugin_implementation__", impl)
-    setattr(
-        module,
-        "__plugin_hooks__",
-        {
-            "octoprint.plugin.softwareupdate.check_config": (
-                impl.get_update_information
-            ),
-            "octoprint.comm.protocol.gcode.queuing": impl.hook_gcode_queuing,
-            "octoprint.printer.print.starting": impl.hook_print_starting,
-            "octoprint.access.permissions": impl.get_additional_permissions,
-        },
-    )
+    module.__plugin_implementation__ = impl
+    module.__plugin_hooks__ = {
+        "octoprint.plugin.softwareupdate.check_config": impl.get_update_information,
+        "octoprint.comm.protocol.gcode.queuing": impl.hook_gcode_queuing,
+        "octoprint.printer.print.starting": impl.hook_print_starting,
+        "octoprint.access.permissions": impl.get_additional_permissions,
+    }

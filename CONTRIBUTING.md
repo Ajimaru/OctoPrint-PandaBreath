@@ -18,13 +18,15 @@ By participating, you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-python -m pip install -e .[develop]
+python -m pip install -e .[develop] pre-commit
+pre-commit install   # lint and format hooks, the same ones CI runs
 ```
 
 ## Useful Commands
 
 ```bash
 pytest
+pre-commit run --all-files
 python -m build --sdist --wheel
 bash .scripts/compile_translations.sh   # Babel: extract, update, compile
 ```

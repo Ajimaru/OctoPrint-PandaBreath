@@ -64,7 +64,8 @@
     <div class="control-group">
         <label class="control-label">{{ _("Bound printer") }}</label>
         <div class="controls">
-            <span id="pandabreath_paired_printer_inline" class="uneditable-input">{{ _("not bound") }}</span>
+            <span id="pandabreath_paired_printer_inline"
+                  class="uneditable-input">{{ _("not bound") }}</span>
             <span class="help-block">
                 {{ _("The printer the Panda Breath is currently bound to (read from its last status snapshot).") }}
             </span>
@@ -245,7 +246,7 @@
                 <strong>{{ _("Enable MQTT control bridge") }}</strong>
             </label>
             <span class="help-block">
-                {{ _("MQTT control + status via your broker. WebSocket remains for safety/setup. Requires firmware V1.0.4+. Bind the Panda to the same broker in its \"Bind a Broker\" menu.") }}
+                {{ _('MQTT control + status via your broker. WebSocket remains for safety/setup. Requires firmware V1.0.4+. Bind the Panda to the same broker in its "Bind a Broker" menu.') }}
             </span>
             <div id="pandabreath_mqtt_broker_hint"
                  class="alert alert-info"
@@ -271,7 +272,7 @@
                         id="pandabreath_mqtt_prefill"
                         style="margin-left: 6px">{{ _("Use device broker") }}</button>
                 <span class="help-block">
-                    {{ _("The broker the plugin connects to. If the Panda is already bound to a broker, \"Use device broker\" fills host/port/user from what the device reports (you still enter the password).") }}
+                    {{ _('The broker the plugin connects to. If the Panda is already bound to a broker, "Use device broker" fills host/port/user from what the device reports (you still enter the password).') }}
                 </span>
             </div>
         </div>
@@ -376,7 +377,8 @@
     <div class="control-group">
         <label class="control-label">{{ _("Firmware") }}</label>
         <div class="controls">
-            <span id="pandabreath_fwversion_inline" class="uneditable-input">{{ _("not reported") }}</span>
+            <span id="pandabreath_fwversion_inline"
+                  class="uneditable-input">{{ _("not reported") }}</span>
             <a id="pandabreath_fw_update_badge"
                class="label label-warning"
                target="_blank"
@@ -391,7 +393,8 @@
     <div class="control-group">
         <label class="control-label">{{ _("Frame logs on disk") }}</label>
         <div class="controls">
-            <span id="pandabreath_framelog_summary" class="text-muted">{{ _("no log files") }}</span>
+            <span id="pandabreath_framelog_summary"
+                  class="text-muted">{{ _("no log files") }}</span>
             <button type="button"
                     class="btn btn-danger"
                     id="pandabreath_btn_delete_frame_logs"

@@ -51,7 +51,7 @@
                 <tr>
                     <th>{{ _("Connection") }}</th>
                     <td>
-                        <span data-bind="text: connected() ? '{{ _("online") }}' : '{{ _("offline") }}', css: { 'text-success': connected, 'text-error': !connected() }"></span>
+                        <span data-bind="text: connected() ? '{{ _('online') }}' : '{{ _('offline') }}', css: { 'text-success': connected, 'text-error': !connected() }"></span>
                     </td>
                 </tr>
                 <tr data-bind="visible: pairedPrinterKnown">
@@ -138,7 +138,8 @@
                         <!-- Standby (work_mode=0) is silently reverted to
                              Dry by Panda Breath firmware V1.0.3 — button omitted. -->
                     </div>
-                    <span class="help-block text-warning" data-bind="visible: octoprintBusy">
+                    <span class="help-block text-warning"
+                          data-bind="visible: octoprintBusy">
                         {{ _("Dry mode is disabled while the printer is running a job or heating — the chamber is needed for printing, not filament drying.") }}
                     </span>
                 </div>
@@ -155,7 +156,8 @@
                                    step="1"
                                    data-bind="value: targetInput, valueUpdate: 'input', hasFocus: targetInputFocused, enable: controlsEnabled"
                                    inputmode="numeric">
-                            <button class="btn" data-bind="click: applyTarget, enable: controlsEnabled">{{ _("Apply") }}</button>
+                            <button class="btn"
+                                    data-bind="click: applyTarget, enable: controlsEnabled">{{ _("Apply") }}</button>
                         </div>
                         <span class="help-block">{{ _("Chamber heats to this temperature regardless of the paired printer state (0–60 °C, whole numbers only).") }}</span>
                     </div>
@@ -165,40 +167,41 @@
                     <hr>
                     <h4>{{ _("Auto mode") }}</h4>
                     <p class="text-muted" data-bind="visible: pairedPrinterKnown">
-                        {{ _('The device monitors the bound printer\'s hotbed temperature and engages the filter fan and heater independently once their respective thresholds are crossed.') }}
-                                            </p>
-                                            <p class="text-warning" data-bind="visible: !pairedPrinterKnown()">
-                                                {{ _('No paired printer bound — the device cannot read a hotbed temperature, so auto-mode will not trigger. Bind a printer in the Network tab first.') }}
-                                            </p>
-                                            <div class="control-group">
-                                                <label>{{ _('Target chamber temperature') }} (°C)</label>
-                                                <div class="input-append">
-                                                    <input type="number"
-                                                           min="0"
-                                                           max="60"
-                                                           step="1"
-                                                           data-bind="value: targetInput, valueUpdate: 'input', hasFocus: targetInputFocused, enable: controlsEnabled"
-                                                           inputmode="numeric">
-                                                    <button class="btn" data-bind="click: applyTarget, enable: controlsEnabled">{{ _('Apply') }}</button>
-                                                </div>
-                                                <span class="help-block">{{ _('Setpoint the chamber heats to once activated by the heater threshold below.') }}</span>
-                                            </div>
-                                            <div class="control-group">
-                                                <label>{{ _('Filter-fan activation threshold') }} (°C)</label>
-                                                <div class="input-append">
-                                                    <input type="number"
-                                                           min="0"
-                                                           max="120"
-                                                           step="1"
-                                                           data-bind="value: filterThresholdInput, valueUpdate: 'input', hasFocus: filterThresholdInputFocused, enable: controlsEnabled"
-                                                           inputmode="numeric">
-                                                    <button class="btn"
-                                                            data-bind="click: applyFilterThreshold, enable: controlsEnabled">
-                                                        {{ _('Apply') }}
-                                                    </button>
-                                                </div>
-                                                <span class="help-block">
-                                                    {{ _('Filter fan switches on when the printer hotbed crosses this temperature — useful for filament odour control at lower bed temperatures (e.g. PLA, 0–120 °C, whole numbers only).') }}
+                        {{ _("The device monitors the bound printer's hotbed temperature and engages the filter fan and heater independently once their respective thresholds are crossed.") }}
+                    </p>
+                    <p class="text-warning" data-bind="visible: !pairedPrinterKnown()">
+                        {{ _("No paired printer bound — the device cannot read a hotbed temperature, so auto-mode will not trigger. Bind a printer in the Network tab first.") }}
+                    </p>
+                    <div class="control-group">
+                        <label>{{ _("Target chamber temperature") }} (°C)</label>
+                        <div class="input-append">
+                            <input type="number"
+                                   min="0"
+                                   max="60"
+                                   step="1"
+                                   data-bind="value: targetInput, valueUpdate: 'input', hasFocus: targetInputFocused, enable: controlsEnabled"
+                                   inputmode="numeric">
+                            <button class="btn"
+                                    data-bind="click: applyTarget, enable: controlsEnabled">{{ _("Apply") }}</button>
+                        </div>
+                        <span class="help-block">{{ _("Setpoint the chamber heats to once activated by the heater threshold below.") }}</span>
+                    </div>
+                    <div class="control-group">
+                        <label>{{ _("Filter-fan activation threshold") }} (°C)</label>
+                        <div class="input-append">
+                            <input type="number"
+                                   min="0"
+                                   max="120"
+                                   step="1"
+                                   data-bind="value: filterThresholdInput, valueUpdate: 'input', hasFocus: filterThresholdInputFocused, enable: controlsEnabled"
+                                   inputmode="numeric">
+                            <button class="btn"
+                                    data-bind="click: applyFilterThreshold, enable: controlsEnabled">
+                                {{ _("Apply") }}
+                            </button>
+                        </div>
+                        <span class="help-block">
+                            {{ _("Filter fan switches on when the printer hotbed crosses this temperature — useful for filament odour control at lower bed temperatures (e.g. PLA, 0–120 °C, whole numbers only).") }}
                         </span>
                     </div>
                     <div class="control-group">
@@ -241,7 +244,8 @@
                             data-bind="visible: !locked(), click: lock, enable: !observeOnly()">
                         {{ _("Lock") }}
                     </button>
-                    <button class="btn btn-success" data-bind="visible: locked, click: unlock">{{ _("Unlock") }}</button>
+                    <button class="btn btn-success"
+                            data-bind="visible: locked, click: unlock">{{ _("Unlock") }}</button>
                 </div>
                 <span class="help-block">{{ _("Locks all write commands. Unlock when ready to issue commands again.") }}</span>
             </div>
@@ -295,15 +299,17 @@
                               data-bind="visible: mode() !== 'dry' && !dryingActive()">
                             {{ _("Switch to Dry mode in the Chamber tab to edit these values.") }}
                         </span>
-                        <span class="help-block text-warning" data-bind="visible: dryingActive">
+                        <span class="help-block text-warning"
+                              data-bind="visible: dryingActive">
                             {{ _("Stop the current drying cycle to change preset or values.") }}
                         </span>
                     </div>
                     <div data-bind="visible: dryPreset() === 'custom'">
-                        <div class="control-group" data-bind="visible: customPresets().length">
+                        <div class="control-group"
+                             data-bind="visible: customPresets().length">
                             <label>{{ _("Saved presets") }}</label>
                             <div class="input-append">
-                                <select data-bind="options: customPresets, optionsText: 'name', value: selectedPreset, optionsCaption: '{{ _("Select a preset…") }}', enable: dryEditEnabled">
+                                <select data-bind="options: customPresets, optionsText: 'name', value: selectedPreset, optionsCaption: '{{ _('Select a preset…') }}', enable: dryEditEnabled">
                                 </select>
                                 <button class="btn btn-danger"
                                         title="{{ _('Delete preset') }}"
@@ -369,7 +375,7 @@
                         <tr>
                             <th>{{ _("Currently drying") }}</th>
                             <td>
-                                <span data-bind="text: dryingActive() ? '{{ _("yes") }}' : '{{ _("no") }}', css: { 'text-success': dryingActive, 'text-muted':   !dryingActive() }"></span>
+                                <span data-bind="text: dryingActive() ? '{{ _('yes') }}' : '{{ _('no') }}', css: { 'text-success': dryingActive, 'text-muted':   !dryingActive() }"></span>
                             </td>
                         </tr>
                     </table>
@@ -385,14 +391,16 @@
                                 <i class="fa fa-stop"></i> {{ _("Stop drying") }}
                             </button>
                         </div>
-                        <span class="help-block text-warning" data-bind="visible: octoprintBusy">
+                        <span class="help-block text-warning"
+                              data-bind="visible: octoprintBusy">
                             {{ _("Drying is disabled while the printer is running a job or heating — the chamber is needed for printing, not filament drying.") }}
                         </span>
                         <span class="help-block"
                               data-bind="visible: !octoprintBusy() && !canPrepareDrying() && !dryingLocked()">
                             {{ _("To prepare drying: switch to Dry mode and turn Power on in the Chamber tab first.") }}
                         </span>
-                        <span class="help-block text-warning" data-bind="visible: dryingLocked">
+                        <span class="help-block text-warning"
+                              data-bind="visible: dryingLocked">
                             {{ _("Printing, heating and movement are blocked.") }}
                         </span>
                     </div>
@@ -421,7 +429,7 @@
                 <button type="button"
                         class="close"
                         data-bind="click: requestClosePrepareDrying"
-                        aria-hidden="true">&times;</button>
+                        aria-hidden="true">×</button>
                 <h3>{{ _("Prepare drying") }}</h3>
             </div>
             <div class="modal-body">
@@ -432,15 +440,20 @@
                         {{ _("Confirm the following before drying is armed. Once confirmed, printing, heating and all movement/homing are blocked until drying is stopped.") }}
                     </p>
                     <label class="checkbox">
-                        <input type="checkbox" data-bind="checked: prepareDryingParkedConfirmed">
+                        <input type="checkbox"
+                               data-bind="checked: prepareDryingParkedConfirmed">
                         {{ _("I have manually parked the bed and toolhead(s) in a position safe for this printer's own kinematics.") }}
                     </label>
                     <label class="checkbox disabled">
-                        <input type="checkbox" disabled data-bind="checked: prepareDryingBedOk">
+                        <input type="checkbox"
+                               disabled
+                               data-bind="checked: prepareDryingBedOk">
                         {{ _("Heated bed is off / cold.") }}
                     </label>
                     <label class="checkbox disabled">
-                        <input type="checkbox" disabled data-bind="checked: prepareDryingToolsOk">
+                        <input type="checkbox"
+                               disabled
+                               data-bind="checked: prepareDryingToolsOk">
                         {{ _("Toolhead(s) are off / cold.") }}
                     </label>
                     <p class="text-error" data-bind="visible: !gcodeHookEffective()">
@@ -472,9 +485,10 @@
                         </div>
                     </div>
                     <div data-bind="visible: dryPreset() === 'custom'">
-                        <div class="control-group" data-bind="visible: customPresets().length">
+                        <div class="control-group"
+                             data-bind="visible: customPresets().length">
                             <label>{{ _("Saved presets") }}</label>
-                            <select data-bind="options: customPresets, optionsText: 'name', value: selectedPreset, optionsCaption: '{{ _("Select a preset…") }}', enable: dryEditEnabled">
+                            <select data-bind="options: customPresets, optionsText: 'name', value: selectedPreset, optionsCaption: '{{ _('Select a preset…') }}', enable: dryEditEnabled">
                             </select>
                             <span class="help-block">{{ _("Selecting a preset fills the target and timer below.") }}</span>
                         </div>
@@ -522,7 +536,7 @@
                             <button class="btn btn-danger"
                                     data-bind="click: stopDryingAndClose, enable: controlsEnabled">
                                 <i class="fa fa-stop"></i>
-                                <span data-bind="text: dryingActive() ? '{{ _("Stop drying") }}' : '{{ _("Cancel") }}'"></span>
+                                <span data-bind="text: dryingActive() ? '{{ _('Stop drying') }}' : '{{ _('Cancel') }}'"></span>
                             </button>
                         </div>
                         <span class="help-block"
@@ -549,7 +563,8 @@
                 </div>
                 <!-- Close-confirmation footer -->
                 <div data-bind="visible: prepareDryingAskCloseConfirm">
-                    <button class="btn" data-bind="click: prepareDryingKeepGoing">{{ _("Keep going") }}</button>
+                    <button class="btn"
+                            data-bind="click: prepareDryingKeepGoing">{{ _("Keep going") }}</button>
                     <button class="btn btn-danger" data-bind="click: stopDryingAndClose">
                         <i class="fa fa-stop"></i> {{ _("Stop drying") }}
                     </button>
@@ -579,7 +594,8 @@
                             </td>
                         </tr>
                     </table>
-                    <p class="text-muted" data-bind="visible: printerScanList().length > 0">{{ _("Scan list") }}:</p>
+                    <p class="text-muted"
+                       data-bind="visible: printerScanList().length > 0">{{ _("Scan list") }}:</p>
                     <table class="table table-condensed"
                            data-bind="visible: printerScanList().length > 0">
                         <thead>
@@ -646,7 +662,7 @@
                                    target="_blank"
                                    rel="noopener noreferrer"
                                    style="margin-left: calc(-1em + 7px)">
-                                    <span data-bind="text: latestFwVersion() + '{{ _(" available") }}'"></span>
+                                    <span data-bind="text: latestFwVersion() + '{{ _(' available') }}'"></span>
                                 </a>
                             </td>
                         </tr>
@@ -732,16 +748,18 @@
             <div class="pandabreath-frames" data-bind="foreach: frames">
                 <div class="pandabreath-frame"
                      data-bind="css: { 'pandabreath-rx': dir === 'rx', 'pandabreath-tx': dir === 'tx' }">
-                    <span class="pandabreath-frame-dir" data-bind="text: dir.toUpperCase()"></span>
+                    <span class="pandabreath-frame-dir"
+                          data-bind="text: dir.toUpperCase()"></span>
                     <span class="pandabreath-frame-ts" data-bind="text: tsDisplay"></span>
                     <code data-bind="text: frame"></code>
                 </div>
             </div>
-            <div data-bind="visible: frames().length === 0" class="text-muted">{{ _("No frames yet.") }}</div>
+            <div data-bind="visible: frames().length === 0"
+                 class="text-muted">{{ _("No frames yet.") }}</div>
             <hr>
             <h4>{{ _("Persistent frame log") }}</h4>
             <p data-bind="visible: !frameLogEnabled()" class="text-muted">
-                {{ _("Disabled — enable \"Persist WS frames to disk\" in plugin settings to capture long sessions.") }}
+                {{ _('Disabled — enable "Persist WS frames to disk" in plugin settings to capture long sessions.') }}
             </p>
             <div data-bind="visible: frameLogEnabled">
                 <p class="text-muted">
@@ -766,7 +784,7 @@
                             <td data-bind="text: mtimeDisplay"></td>
                             <td>
                                 <a class="btn btn-mini"
-                                   data-bind="attr: { href: downloadUrl }, text: '{{ _("Download") }}'"></a>
+                                   data-bind="attr: { href: downloadUrl }, text: '{{ _('Download') }}'"></a>
                                 <button class="btn btn-mini btn-danger"
                                         data-bind="click: $parent.deleteFrameLog">{{ _("Delete") }}</button>
                             </td>
@@ -776,7 +794,8 @@
                 <p data-bind="visible: frameLogFiles().length === 0" class="text-muted">
                     {{ _("No log files yet — frames will land here on the next received status.") }}
                 </p>
-                <button class="btn btn-small" data-bind="click: refreshFrameLog">{{ _("Refresh") }}</button>
+                <button class="btn btn-small"
+                        data-bind="click: refreshFrameLog">{{ _("Refresh") }}</button>
             </div>
         </div>
     </div>

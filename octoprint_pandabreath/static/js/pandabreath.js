@@ -242,7 +242,7 @@ $(function () {
             return {
                 "label-success": self.mqttSupported(),
                 "label-warning": !self.mqttSupported() && !!self.fwVersion(),
-                "label-info": !self.fwVersion(),
+                "label-info": !self.fwVersion()
             };
         });
         self.mqttBridgeBadgeCss = ko.pureComputed(function () {
@@ -250,7 +250,7 @@ $(function () {
             return {
                 "label-success": enabled && self.mqttActive(),
                 "label-warning": enabled && !self.mqttActive(),
-                "label-info": !enabled,
+                "label-info": !enabled
             };
         });
         self.mqttConfiguredBrokerDisplay = ko.pureComputed(function () {
@@ -295,7 +295,7 @@ $(function () {
             if (v === null || v === undefined) return "—";
             // Common ESP-IDF station states: 3=connected, 2=connecting,
             // 0=idle. Surface raw + label when known.
-            var labels = { 0: "idle", 2: "connecting", 3: "connected" };
+            var labels = {0: "idle", 2: "connecting", 3: "connected"};
             return labels[v] ? v + " (" + labels[v] + ")" : String(v);
         });
         self.netApOnDisplay = ko.pureComputed(function () {
@@ -379,7 +379,7 @@ $(function () {
             var labels = {
                 0: gettext("idle"),
                 1: gettext("scanning…"),
-                2: gettext("complete"),
+                2: gettext("complete")
             };
             var label = labels[v];
             return label ? v + " (" + label + ")" : String(v);
@@ -481,7 +481,7 @@ $(function () {
                 ts: entry.ts,
                 dir: entry.dir,
                 frame: entry.frame,
-                tsDisplay: formatTs(entry.ts),
+                tsDisplay: formatTs(entry.ts)
             };
         };
 
@@ -567,7 +567,7 @@ $(function () {
             var labels = {
                 2: gettext("binding"),
                 3: gettext("connected / idle"),
-                4: gettext("unreachable / error"),
+                4: gettext("unreachable / error")
             };
             var label = labels[v];
             return label ? v + " (" + label + ")" : String(v);
@@ -702,7 +702,7 @@ $(function () {
                     self.mqttDeviceBroker({
                         ip: merged.ha_ip,
                         port: merged.ha_port || 1883,
-                        user: merged.ha_user || "",
+                        user: merged.ha_user || ""
                     });
                 }
             }
@@ -715,9 +715,9 @@ $(function () {
                             tsDisplay: r.ts
                                 ? new Date(r.ts * 1000).toLocaleTimeString()
                                 : "—",
-                            okDisplay: r.ok === 1 ? "OK" : r.ok === 0 ? "FAIL" : "—",
+                            okDisplay: r.ok === 1 ? "OK" : r.ok === 0 ? "FAIL" : "—"
                         });
-                    }),
+                    })
                 );
             }
             if ("bed_temp_limit" in state) {
@@ -774,7 +774,7 @@ $(function () {
                 sizeDisplay: fmtBytes(entry.size),
                 mtimeDisplay: fmtMtime(entry.mtime),
                 downloadUrl:
-                    "plugin/pandabreath/frame_logs/" + encodeURIComponent(entry.name),
+                    "plugin/pandabreath/frame_logs/" + encodeURIComponent(entry.name)
             };
         };
         self.applyFrameLogStatus = function (status) {
@@ -790,7 +790,7 @@ $(function () {
             if (!window.confirm(gettext("Delete ") + file.name + "?")) return;
             $.ajax({
                 url: "plugin/pandabreath/frame_logs/" + encodeURIComponent(file.name),
-                method: "DELETE",
+                method: "DELETE"
             }).done(self.applyFrameLogStatus);
         };
 
@@ -818,9 +818,9 @@ $(function () {
                 OctoPrint.getSimpleApiUrl
                     ? OctoPrint.getSimpleApiUrl("pandabreath") +
                           (withDebug ? "?debug=1" : "")
-                    : "/api/" + url,
+                    : "/api/" + url
             ).done(function (data) {
-                self.applyState(data, { syncInputs: true });
+                self.applyState(data, {syncInputs: true});
             });
         };
 
@@ -900,7 +900,7 @@ $(function () {
                 var entry = withDisplay({
                     ts: message.ts,
                     dir: message.dir,
-                    frame: message.frame,
+                    frame: message.frame
                 });
                 var arr = self.frames();
                 arr.push(entry);
@@ -956,7 +956,7 @@ $(function () {
                     new PNotify({
                         title: "Panda Breath",
                         text: self._errorText(xhr),
-                        type: "error",
+                        type: "error"
                     });
                 });
         };
@@ -1018,8 +1018,8 @@ $(function () {
         self.applyTarget = function () {
             post(
                 "set_target",
-                { value: parseFloat(self.targetInput()) },
-                { autoRefresh: true },
+                {value: parseFloat(self.targetInput())},
+                {autoRefresh: true}
             );
         };
         // Combined Custom apply — sends target + timer + commit in one
@@ -1029,18 +1029,18 @@ $(function () {
                 "set_custom_dry",
                 {
                     value: parseFloat(self.dryTargetInput()),
-                    hours: parseInt(self.dryTimerInput(), 10),
+                    hours: parseInt(self.dryTimerInput(), 10)
                 },
-                { autoRefresh: true },
+                {autoRefresh: true}
             );
         };
         self.selectPresetPla = function () {
             self.dryPreset("pla");
-            post("preset_pla", {}, { autoRefresh: true });
+            post("preset_pla", {}, {autoRefresh: true});
         };
         self.selectPresetPetg = function () {
             self.dryPreset("petg");
-            post("preset_petg", {}, { autoRefresh: true });
+            post("preset_petg", {}, {autoRefresh: true});
         };
         // Save the current Custom target/timer under a user-supplied name.
         // Client-side validation mirrors the server (which is authoritative):
@@ -1054,7 +1054,7 @@ $(function () {
                 new PNotify({
                     title: "Panda Breath",
                     text: gettext("Enter a preset name first."),
-                    type: "error",
+                    type: "error"
                 });
                 return;
             }
@@ -1064,16 +1064,16 @@ $(function () {
                     title: "Panda Breath",
                     text: gettext(
                         "Preset name may use letters, digits, spaces, " +
-                            "'-' and '_' (max 32 chars).",
+                            "'-' and '_' (max 32 chars)."
                     ),
-                    type: "error",
+                    type: "error"
                 });
                 return;
             }
             post("save_custom_preset", {
                 name: name,
                 value: parseFloat(self.dryTargetInput()),
-                hours: parseInt(self.dryTimerInput(), 10),
+                hours: parseInt(self.dryTimerInput(), 10)
             });
             self.newPresetName("");
         };
@@ -1083,28 +1083,28 @@ $(function () {
             if (!window.confirm(gettext("Delete preset") + ' "' + p.name + '"?')) {
                 return;
             }
-            post("delete_custom_preset", { name: p.name });
+            post("delete_custom_preset", {name: p.name});
             self.selectedPreset(null);
         };
         self.applyFilterThreshold = function () {
             post(
                 "set_filter_threshold",
-                { value: parseFloat(self.filterThresholdInput()) },
-                { autoRefresh: true },
+                {value: parseFloat(self.filterThresholdInput())},
+                {autoRefresh: true}
             );
         };
         self.applyHeaterThreshold = function () {
             post(
                 "set_heater_threshold",
-                { value: parseFloat(self.heaterThresholdInput()) },
-                { autoRefresh: true },
+                {value: parseFloat(self.heaterThresholdInput())},
+                {autoRefresh: true}
             );
         };
         self.startDrying = function () {
-            post("start_drying", {}, { autoRefresh: true });
+            post("start_drying", {}, {autoRefresh: true});
         };
         self.stopDrying = function () {
-            post("stop_drying", {}, { autoRefresh: true });
+            post("stop_drying", {}, {autoRefresh: true});
         };
         // ---- Prepare-drying dialog (spans prepare → start → stop) -----
         //
@@ -1146,7 +1146,7 @@ $(function () {
             $("#pandabreath_prepare_drying_modal").modal({
                 backdrop: "static",
                 keyboard: false,
-                show: true,
+                show: true
             });
         };
         self.prepareDryingBedOk = ko.pureComputed(function () {
@@ -1164,7 +1164,7 @@ $(function () {
         });
         self.confirmPrepareDrying = function () {
             if (!self.prepareDryingCanConfirm()) return;
-            post("prepare_drying", {}, { autoRefresh: true });
+            post("prepare_drying", {}, {autoRefresh: true});
             self.prepareDryingModalArmed(true);
         };
         // Reachable only from the close-confirmation sub-panel ("keep
@@ -1176,8 +1176,8 @@ $(function () {
         // confirmation's "stop drying" choice: stops the cycle, disarms
         // the interlock server-side and actually closes the modal.
         self.stopDryingAndClose = function () {
-            post("stop_drying", {}, { autoRefresh: true });
-            post("cancel_prepare_drying", {}, { autoRefresh: true });
+            post("stop_drying", {}, {autoRefresh: true});
+            post("cancel_prepare_drying", {}, {autoRefresh: true});
             self.prepareDryingAskCloseConfirm(false);
             self.prepareDryingModalArmed(false);
             $("#pandabreath_prepare_drying_modal").modal("hide");
@@ -1259,7 +1259,7 @@ $(function () {
             new PNotify({
                 title: "Panda Breath",
                 text: gettext("Printer scan triggered — refresh in a few seconds."),
-                type: "info",
+                type: "info"
             });
         };
         self.refreshSettings = function () {
@@ -1274,9 +1274,9 @@ $(function () {
                 title: "Panda Breath",
                 text: gettext(
                     "Forcing a reconnect — sidebar will blip offline " +
-                        "briefly while a fresh snapshot is pulled.",
+                        "briefly while a fresh snapshot is pulled."
                 ),
-                type: "info",
+                type: "info"
             });
         };
 
@@ -1300,7 +1300,7 @@ $(function () {
             }
             $.ajax({
                 url: "plugin/pandabreath/frame_logs",
-                method: "DELETE",
+                method: "DELETE"
             })
                 .done(function (data) {
                     if (data && data.status) {
@@ -1314,14 +1314,14 @@ $(function () {
                             gettext("Deleted ") +
                             (data.deleted || 0) +
                             gettext(" frame log file(s)."),
-                        type: "success",
+                        type: "success"
                     });
                 })
                 .fail(function (xhr) {
                     new PNotify({
                         title: "Panda Breath",
                         text: xhr.responseText || gettext("Delete failed"),
-                        type: "error",
+                        type: "error"
                     });
                 });
         });
@@ -1337,10 +1337,10 @@ $(function () {
             }
         });
         self.setMode = function (mode) {
-            post("set_mode", { mode: mode }, { autoRefresh: true });
+            post("set_mode", {mode: mode}, {autoRefresh: true});
         };
         self.setHeater = function (on) {
-            post("set_heater", { on: !!on }, { autoRefresh: true });
+            post("set_heater", {on: !!on}, {autoRefresh: true});
         };
         self.lock = function () {
             post("lock");
@@ -1383,7 +1383,7 @@ $(function () {
                             label: gettext("Chamber temperature"),
                             data: chamberSeries,
                             color: "#d9534f",
-                            lines: { show: true, lineWidth: 2 },
+                            lines: {show: true, lineWidth: 2}
                         },
                         {
                             label: gettext("Chamber target"),
@@ -1392,9 +1392,9 @@ $(function () {
                             lines: {
                                 show: true,
                                 lineWidth: 1,
-                                dashes: { show: true },
-                            },
-                        },
+                                dashes: {show: true}
+                            }
+                        }
                     ],
                     {
                         xaxis: {
@@ -1410,7 +1410,7 @@ $(function () {
                                 var now = Date.now();
                                 var spanMin = Math.max(
                                     1,
-                                    Math.ceil((axis.max - axis.min) / 60000),
+                                    Math.ceil((axis.max - axis.min) / 60000)
                                 );
                                 // Aim for ~6 labels; step up so wide windows
                                 // (up to the 30 min buffer) stay readable.
@@ -1427,18 +1427,18 @@ $(function () {
                             tickFormatter: function (val) {
                                 var minutes = Math.round((val - Date.now()) / 60000);
                                 return minutes + " " + gettext("min");
-                            },
+                            }
                         },
                         yaxis: {
                             min: 0,
                             // Append the temperature unit to each tick.
                             tickFormatter: function (val) {
                                 return val + " °C";
-                            },
+                            }
                         },
-                        grid: { borderWidth: 1, hoverable: true },
-                        legend: { position: "nw" },
-                    },
+                        grid: {borderWidth: 1, hoverable: true},
+                        legend: {position: "nw"}
+                    }
                 );
             } catch (e) {
                 // Flot may throw if the element is hidden or sized 0 —
@@ -1461,7 +1461,7 @@ $(function () {
                     "This switches the device power off and engages " +
                     "the safety lock — even in observe-only mode. " +
                     "The Panda Breath firmware stops any running dry cycle " +
-                    "on its own.",
+                    "on its own."
             );
             if (!window.confirm(message)) return;
             post("emergency_stop");
@@ -1469,7 +1469,7 @@ $(function () {
                 title: "Panda Breath",
                 text: gettext("Emergency stop sent."),
                 type: "error",
-                hide: false,
+                hide: false
             });
         };
     }
@@ -1480,12 +1480,12 @@ $(function () {
             "loginStateViewModel",
             "settingsViewModel",
             "printerStateViewModel",
-            "temperatureViewModel",
+            "temperatureViewModel"
         ],
         elements: [
             "#tab_plugin_pandabreath",
             "#sidebar_plugin_pandabreath",
-            "#navbar_plugin_pandabreath",
+            "#navbar_plugin_pandabreath"
             // NB: #settings_plugin_pandabreath is intentionally NOT in
             // this list. Its template uses `custom_bindings: False`, so
             // OctoPrint binds it with the SettingsViewModel; adding it
@@ -1494,6 +1494,6 @@ $(function () {
             // few PandaBreath-specific bits in that template
             // (firmware-version row, Scan/Refresh buttons) are wired
             // via direct DOM access from this VM instead.
-        ],
+        ]
     });
 });
