@@ -1,26 +1,31 @@
-name: "✨ Request a feature"
-description: "Request a new feature to implement in OctoPrint-PandaBreath"
-title: "[Request]"
+name: Feature request
+description: Suggest a new feature or an improvement
+labels: ["enhancement"]
 body:
-  - type: markdown
-    attributes:
-      value: >
-        **Thank you for wanting to request a feature in OctoPrint-PandaBreath!**
   - type: textarea
+    id: problem
     attributes:
-      label: "Is your feature request related to a problem? Please describe."
-      description: 'A clear and concise description of what the problem is. Eg, "I''m always frustrated when [...]".'
-  - type: textarea
-    attributes:
-      label: "Describe the solution you'd like"
-      description: "A clear and concise description of what you want to happen."
+      label: What problem would this solve?
+      description: What are you trying to do that is hard or impossible today?
     validations:
       required: true
+
   - type: textarea
+    id: solution
     attributes:
-      label: "Describe alternatives you've considered"
-      description: "A clear and concise description of any alternative solutions or features you've considered."
+      label: How should it work?
+      description: Your idea of the feature, from a user's point of view.
+    validations:
+      required: true
+
   - type: textarea
+    id: alternatives
     attributes:
-      label: "Additional context"
-      description: "Add any other context or screenshots about the feature request here."
+      label: Alternatives you considered
+      description: Workarounds you already tried, or other ways this could be solved.
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Anything else?
+      description: Mockups, links to other plugins or hardware, related issues, …
