@@ -413,11 +413,10 @@ class PandabreathPlugin(
     # ---- AssetPlugin / TemplatePlugin -------------------------------
 
     def get_assets(self):
-        """Static assets shipped with the plugin (JS/CSS/LESS)."""
+        """Static assets shipped with the plugin (JS/CSS)."""
         return {
             "js": ["js/pandabreath.js"],
             "css": ["css/pandabreath.css"],
-            "less": ["less/pandabreath.less"],
         }
 
     def get_template_configs(self):
