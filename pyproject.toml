@@ -42,7 +42,7 @@ Homepage = "https://github.com/ajimaru/OctoPrint-PandaBreath"
 develop = [
     # Match OctoPrint's constraint (Babel<2.17) so locally generated message
     # catalogs match the i18n CI and the OctoPrint test venvs.
-    "Babel>=2.16,<2.19",
+    "Babel>=2.16,<2.20",
     "polib",
     "pyyaml"
 ]
