@@ -45,28 +45,16 @@
 
 ## Installation
 
-### Via Plugin Manager (Recommended)
+In OctoPrint, open **Settings → Plugin Manager → Get More…**, paste this URL
+under **… from URL**, click **Install** and restart OctoPrint:
 
-1. Open OctoPrint web interface
-2. Navigate to **Settings** → **Plugin Manager**
-3. Click **Get More...**
-4. Click **Install from URL** and enter: `https://github.com/Ajimaru/OctoPrint-PandaBreath/releases/latest/download/OctoPrint-PandaBreath-latest.zip`
+```text
+https://github.com/Ajimaru/OctoPrint-PandaBreath/releases/latest/download/OctoPrint-PandaBreath-latest.zip
+```
 
-5. Click **Install**
-6. Restart OctoPrint
-
-### Manual Installation
-
-<!-- markdownlint-disable MD033 -->
-<details>
-<summary>Manual pip install</summary>
-
-`pip install https://github.com/Ajimaru/OctoPrint-PandaBreath/releases/latest/download/OctoPrint-PandaBreath-latest.zip`
-
-The `releases/latest` URL always points to the newest stable release.
-
-</details>
-<!-- markdownlint-enable MD033 -->
+The link always installs the newest stable release; updates then arrive through
+OctoPrint's Software Update. Pre-releases and older versions are on the
+[releases page](https://github.com/Ajimaru/OctoPrint-PandaBreath/releases).
 
 ## Configuration
 
