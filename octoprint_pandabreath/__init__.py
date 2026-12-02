@@ -1556,7 +1556,7 @@ __plugin_version__ = PLUGIN_VERSION
 __plugin_license__ = "MIT"
 __plugin_url__ = "https://github.com/ajimaru/OctoPrint-PandaBreath"
 __plugin_author__ = "Ajimaru"
-__plugin_pythoncompat__ = ">=3.9,<4"
+__plugin_pythoncompat__ = ">=3.9,<3.16"
 
 __plugin_implementation__ = None
 __plugin_hooks__ = None

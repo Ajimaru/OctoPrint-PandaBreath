@@ -6,7 +6,7 @@
 <!-- markdownlint-enable MD041 MD033 -->
 
 [![License](https://img.shields.io/github/license/Ajimaru/OctoPrint-PandaBreath?style=flat-square&logo=opensourceinitiative&logoColor=white)](https://github.com/Ajimaru/OctoPrint-PandaBreath/blob/main/LICENSE)
-[![Python](https://img.shields.io/badge/python-3.9%2B-blue?style=flat-square&logo=python&logoColor=white)](https://python.org)
+[![Python](https://img.shields.io/badge/python-3.9--3.15-blue?style=flat-square&logo=python&logoColor=white)](https://python.org)
 [![OctoPrint](https://img.shields.io/badge/OctoPrint-1.10.0%2B-blue?style=flat-square&logo=octoprint&logoColor=white)](https://octoprint.org)
 [![Latest Release](https://img.shields.io/github/v/release/Ajimaru/OctoPrint-PandaBreath?sort=semver&style=flat-square&logo=github&logoColor=white)](https://github.com/Ajimaru/OctoPrint-PandaBreath/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/Ajimaru/OctoPrint-PandaBreath/total?style=flat-square&logo=github&logoColor=white)](https://github.com/Ajimaru/OctoPrint-PandaBreath/releases)
@@ -244,7 +244,7 @@ Summary: this project exposes many status and quality badges (CI, linting, cover
 [![Latest Release](https://img.shields.io/github/v/release/Ajimaru/OctoPrint-PandaBreath?sort=semver&style=flat-square&logo=github&logoColor=white)](https://github.com/Ajimaru/OctoPrint-PandaBreath/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/Ajimaru/OctoPrint-PandaBreath/total?style=flat-square&logo=github&logoColor=white)](https://github.com/Ajimaru/OctoPrint-PandaBreath/releases)
 [![Pre‑Release](https://img.shields.io/github/v/release/Ajimaru/OctoPrint-PandaBreath?include_prereleases&label=pre-release&style=flat-square&logo=github&logoColor=white)](https://github.com/Ajimaru/OctoPrint-PandaBreath/releases)
-[![Python](https://img.shields.io/badge/python-3.9%2B-blue?style=flat-square&logo=python&logoColor=white)](https://python.org)
+[![Python](https://img.shields.io/badge/python-3.9--3.15-blue?style=flat-square&logo=python&logoColor=white)](https://python.org)
 [![OctoPrint](https://img.shields.io/badge/OctoPrint-1.10.0%2B-blue?style=flat-square&logo=octoprint&logoColor=white)](https://octoprint.org)
 [![Maintenance](https://img.shields.io/maintenance/yes/2026?style=flat-square&logo=github&logoColor=white)](https://github.com/Ajimaru/OctoPrint-PandaBreath/graphs/commit-activity)
 
