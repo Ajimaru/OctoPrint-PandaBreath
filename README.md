@@ -222,10 +222,7 @@ Summary: this project exposes many status and quality badges (CI, linting, cover
 ### 🏗️ 1. Build & Test Status
 
 [![CI](https://github.com/Ajimaru/OctoPrint-PandaBreath/actions/workflows/ci.yml/badge.svg?branch=main&style=flat-square)](https://github.com/Ajimaru/OctoPrint-PandaBreath/actions/workflows/ci.yml?query=branch%3Amain)
-[![i18n](https://github.com/Ajimaru/OctoPrint-PandaBreath/actions/workflows/i18n.yml/badge.svg?branch=main&style=flat-square)](https://github.com/Ajimaru/OctoPrint-PandaBreath/actions/workflows/i18n.yml?query=branch%3Amain)
-[![Lint](https://github.com/Ajimaru/OctoPrint-PandaBreath/actions/workflows/lint.yml/badge.svg?branch=main&style=flat-square)](https://github.com/Ajimaru/OctoPrint-PandaBreath/actions/workflows/lint.yml?query=branch%3Amain)
 [![Docs workflow](https://github.com/Ajimaru/OctoPrint-PandaBreath/actions/workflows/docs.yml/badge.svg?branch=main&style=flat-square)](https://github.com/Ajimaru/OctoPrint-PandaBreath/actions/workflows/docs.yml?query=branch%3Amain)
-[![Bandit SARIF](https://github.com/Ajimaru/OctoPrint-PandaBreath/actions/workflows/bandit-sarif.yml/badge.svg?branch=main&style=flat-square)](https://github.com/Ajimaru/OctoPrint-PandaBreath/actions/workflows/bandit-sarif.yml?query=branch%3Amain)
 
 ### 🧪 2. Code Quality & Formatting
 
