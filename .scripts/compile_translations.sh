@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Standalone translation pipeline: extract → update → compile → copy → verify.
 # Self-contained: no external toolkit, no plugin-config.json.
-# Used by .githooks/check_translations_sync.sh and CI.
+# Run by hand after changing translatable strings.
 #
 # Usage: compile_translations.sh
 #   Runs the default pipeline (extract, update, compile, copy to package).

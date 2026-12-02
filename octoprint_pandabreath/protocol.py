@@ -309,9 +309,7 @@ class PandaProtocolAdapter:
         try:
             self._on_frame_persist(direction, frame)
         except Exception:
-            self._log.exception(
-                "PandaProtocolAdapter: on_frame_persist callback failed"
-            )
+            self._log.exception("PandaProtocolAdapter: on_frame_persist callback failed")
         # Truncate the in-memory copy so the debug panel cannot be DoS'd
         # by a chatty peer.
         if len(frame) > 512:
@@ -367,9 +365,7 @@ class PandaProtocolAdapter:
             return False
         frame = self._build_frame(command, params)
         if frame is None:
-            self._log.debug(
-                "PandaProtocolAdapter: dropping unknown command %s", command
-            )
+            self._log.debug("PandaProtocolAdapter: dropping unknown command %s", command)
             return False
         return self._send_raw(frame)
 
@@ -502,9 +498,7 @@ class PandaProtocolAdapter:
             return None
         if isinstance(raw, (bytes, bytearray)):
             if len(raw) > MAX_FRAME_BYTES:
-                self._log.warning(
-                    "PandaProtocolAdapter: oversized binary frame dropped"
-                )
+                self._log.warning("PandaProtocolAdapter: oversized binary frame dropped")
                 return None
             try:
                 raw = raw.decode("utf-8")
@@ -754,9 +748,7 @@ class PandaProtocolAdapter:
             self._set_connected(True)
             try:
                 async for message in socket:
-                    peer_authenticated = self._handle_inbound(
-                        message, peer_authenticated
-                    )
+                    peer_authenticated = self._handle_inbound(message, peer_authenticated)
             finally:
                 with self._send_lock:
                     if self._active_socket is socket:
@@ -802,8 +794,7 @@ class PandaProtocolAdapter:
         wsmod = websocket
         if wsmod is None:
             self._log.error(
-                "PandaProtocolAdapter: client mode needs the "
-                "'websocket-client' package"
+                "PandaProtocolAdapter: client mode needs the 'websocket-client' package"
             )
             return
         while not self._stop_event.is_set():
@@ -818,9 +809,7 @@ class PandaProtocolAdapter:
                 if self._last_error_signature is None:
                     self._log.info("PandaProtocolAdapter: connecting to %s", url)
                 else:
-                    self._log.debug(
-                        "PandaProtocolAdapter: reconnect attempt to %s", url
-                    )
+                    self._log.debug("PandaProtocolAdapter: reconnect attempt to %s", url)
                 connect_kwargs: dict[str, Any] = {"timeout": 5}
                 if url.startswith("wss://"):
                     sslopt: dict[str, Any] = {}
@@ -1045,11 +1034,7 @@ class PandaProtocolAdapter:
             return
         try:
             result = close()  # pylint: disable=not-callable
-            if (
-                self._active_loop
-                and asyncio is not None
-                and asyncio.iscoroutine(result)
-            ):
+            if self._active_loop and asyncio is not None and asyncio.iscoroutine(result):
                 asyncio.run_coroutine_threadsafe(result, self._active_loop)
         except Exception:
             self._log.debug("PandaProtocolAdapter: close raised", exc_info=True)

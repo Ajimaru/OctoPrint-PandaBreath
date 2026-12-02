@@ -17,7 +17,7 @@
         </div>
         <div>
             <strong>{{ _("Connection") }}:</strong>
-            <span data-bind="text: connected() ? '{{ _("online") }}' : '{{ _("offline") }}', css: { 'text-success': connected, 'text-error': !connected() }"></span>
+            <span data-bind="text: connected() ? '{{ _('online') }}' : '{{ _('offline') }}', css: { 'text-success': connected, 'text-error': !connected() }"></span>
         </div>
         <div data-bind="visible: pairedPrinterKnown">
             <strong>{{ _("Printer") }}:</strong>

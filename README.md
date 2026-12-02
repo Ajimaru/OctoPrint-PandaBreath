@@ -226,14 +226,12 @@ Summary: this project exposes many status and quality badges (CI, linting, cover
 
 ### 🧪 2. Code Quality & Formatting
 
-[![Code style: black](https://img.shields.io/badge/code%20style-black-000000?style=flat-square&logo=black&logoColor=white)](https://github.com/psf/black)
+[![Code style: Ruff](https://img.shields.io/badge/code%20style-ruff-261230?style=flat-square&logo=ruff&logoColor=D7FF64)](https://github.com/astral-sh/ruff)
 [![Imports: isort](https://img.shields.io/badge/%20imports-isort-%231674b1?style=flat-square&labelColor=ef8336&logo=python&logoColor=white)](https://pycqa.github.io/isort/)
 [![Code style: prettier](https://img.shields.io/badge/code_style-prettier-ff69b4?style=flat-square&logo=prettier&logoColor=white)](https://github.com/prettier/prettier)
 [![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?style=flat-square&logo=pre-commit&logoColor=white)](https://pre-commit.com/)
 [![Codacy Badge](https://app.codacy.com/project/badge/Grade/25bef9ed851a46918f55ed04def67286)](https://app.codacy.com/gh/Ajimaru/OctoPrint-PandaBreath/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_grade)
 [![Coverage](https://codecov.io/gh/Ajimaru/OctoPrint-PandaBreath/graph/badge.svg?branch=main&style=flat-square)](https://codecov.io/gh/Ajimaru/OctoPrint-PandaBreath)
-[![Pylint Score](https://img.shields.io/badge/pylint-10.0-green?style=flat-square&logo=python&logoColor=white)](https://www.pylint.org/)
-[![Bandit Security](https://img.shields.io/badge/bandit-security-green?style=flat-square&logo=python&logoColor=white)](https://bandit.readthedocs.io/en/latest/)
 [![Depfu](https://badges.depfu.com/badges/4082d9117ad23681e381205c3efa5029/status.svg)](https://depfu.com)
 [![Known Vulnerabilities](https://snyk.io/test/github/Ajimaru/OctoPrint-PandaBreath/badge.svg)](https://snyk.io/test/github/Ajimaru/OctoPrint-PandaBreath)
 

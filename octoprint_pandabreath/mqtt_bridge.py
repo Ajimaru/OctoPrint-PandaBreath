@@ -193,9 +193,7 @@ class MqttBridge:
         """
         device_id = self.device_id()
         if device_id is None:
-            self._log.debug(
-                "MqttBridge: device id unknown, dropping command %r", payload
-            )
+            self._log.debug("MqttBridge: device id unknown, dropping command %r", payload)
             return False
         topic = f"panda_breath/{device_id}/command"
         try:
@@ -341,9 +339,7 @@ class MqttBridge:
             # ValueError/PermissionError for bad input or lock/observe-only.
             # On the network thread we only log — there is no client to
             # return an HTTP status to.
-            self._log.warning(
-                "MqttBridge: command '%s' rejected", action, exc_info=True
-            )
+            self._log.warning("MqttBridge: command '%s' rejected", action, exc_info=True)
 
     # ---- helpers ----------------------------------------------------
 

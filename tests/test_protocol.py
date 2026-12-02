@@ -548,9 +548,7 @@ def test_handle_inbound_auth_gate_rejects_before_bind():
 
 def test_handle_inbound_auth_gate_accepts_bind():
     a = PandaProtocolAdapter(mode=MODE_SERVER, access_code="secret")
-    authed = a._handle_inbound(
-        '{"printer": {"access_code": "secret", "sn": "X"}}', False
-    )
+    authed = a._handle_inbound('{"printer": {"access_code": "secret", "sn": "X"}}', False)
     assert authed is True
 
 
@@ -851,9 +849,7 @@ def test_normalise_ha_block(adapter):
 
 
 def test_normalise_ha_bad_port_skipped(adapter):
-    out = adapter._normalise_status(
-        {"ha": {"port": "bad"}, "settings": {"set_temp": 50}}
-    )
+    out = adapter._normalise_status({"ha": {"port": "bad"}, "settings": {"set_temp": 50}})
     assert "ha_port" not in out
 
 
@@ -927,9 +923,7 @@ def test_normalise_settings_cast_errors_skipped(adapter):
 
 
 def test_normalise_work_mode_bad_value_skipped(adapter):
-    out = adapter._normalise_status(
-        {"settings": {"work_mode": "bad", "set_temp": "50"}}
-    )
+    out = adapter._normalise_status({"settings": {"work_mode": "bad", "set_temp": "50"}})
     assert "mode" not in out
 
 
