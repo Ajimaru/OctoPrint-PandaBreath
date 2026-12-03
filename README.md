@@ -174,11 +174,9 @@ M191 S40   ; set chamber target to 40 °C and wait
 
 The commands are swallowed before they reach the printer firmware, so unsupported boards won't complain.
 
-## Contributing
+## Code of Conduct
 
-Contributions are welcome! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for detailed guidelines and instructions.
-
-Please also follow our [Code of Conduct](CODE_OF_CONDUCT.md).
+This project follows the [Contributor Covenant](CODE_OF_CONDUCT.md).
 
 ## License
 
