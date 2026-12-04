@@ -578,10 +578,8 @@ msgid "Max temperature"
 msgstr "Maximaltemperatur"
 
 #: octoprint_pandabreath/templates/pandabreath_tab.jinja2:333
-msgid "Minimum 2 h — the device firmware silently rejects shorter values."
-msgstr ""
-"Mindestens 2 h — die Geräte-Firmware lehnt kürzere Werte stillschweigend "
-"ab."
+msgid "Timer from 1 to 99 hours."
+msgstr "Timer von 1 bis 99 Stunden."
 
 #: octoprint_pandabreath/templates/pandabreath_settings.jinja2:30
 #: octoprint_pandabreath/templates/pandabreath_sidebar.jinja2:15
@@ -1409,4 +1407,3 @@ msgstr "ja"
 #~ "verstehen und den Zugriff anderer "
 #~ "Bediener auf die Drucker-Steuerung "
 #~ "während der Trocknung einschränken."
-

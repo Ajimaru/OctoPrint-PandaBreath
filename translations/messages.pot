@@ -546,7 +546,7 @@ msgid "Max temperature"
 msgstr ""
 
 #: octoprint_pandabreath/templates/pandabreath_tab.jinja2:333
-msgid "Minimum 2 h — the device firmware silently rejects shorter values."
+msgid "Timer from 1 to 99 hours."
 msgstr ""
 
 #: octoprint_pandabreath/templates/pandabreath_settings.jinja2:30
@@ -1223,4 +1223,3 @@ msgstr ""
 #: octoprint_pandabreath/templates/pandabreath_tab.jinja2:372
 msgid "yes"
 msgstr ""
-
