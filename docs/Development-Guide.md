@@ -1,0 +1,178 @@
+# Development Guide
+
+How PandaBreath is built, how it talks to the device, and the API the frontend uses.
+Function-level documentation generated from the docstrings and JSDoc comments is on the
+[Code Reference][code-reference] page.
+
+## Setup
+
+```bash
+git clone https://github.com/Ajimaru/OctoPrint-PandaBreath.git
+cd OctoPrint-PandaBreath
+python -m venv .venv && source .venv/bin/activate
+pip install octoprint pytest pre-commit
+pip install -e .
+pre-commit install
+
+pytest
+pre-commit run --all-files
+```
+
+CI runs the tests on OctoPrint 1.x and 2.x with every supported Python version (3.9–3.15).
+
+## Project layout
+
+| Path                                   | Responsibility                                                                                  |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `octoprint_pandabreath/__init__.py`    | Plugin: settings, permissions, SimpleAPI, events, G-code and print-start hooks, watchdog.       |
+| `octoprint_pandabreath/controller.py`  | `ChamberController`: UI snapshot, command dispatcher, device limits, safety locks.              |
+| `octoprint_pandabreath/protocol.py`    | `PandaProtocolAdapter`: WebSocket transport (client or server mode), bind, polling, frame parsing. |
+| `octoprint_pandabreath/mqtt_bridge.py` | Optional MQTT bridge for firmware V1.0.4+.                                                      |
+| `octoprint_pandabreath/frame_log.py`   | Persistent JSONL frame log with retention.                                                      |
+| `octoprint_pandabreath/static/js/`     | View model for tab, sidebar, navbar E-stop and settings.                                        |
+| `tests/`                               | pytest suite: controller, protocol, MQTT bridge, presets, drying interlock, frame log.           |
+| `tools/capture_session.py`             | Records a labelled frame-log capture through the REST API, e.g. once per firmware.              |
+| `tools/frame_diff.py`                  | Diffs two captures to show what changed between firmware versions.                              |
+| `licenses/`                            | Licenses of the MIT-licensed upstream projects parts of the protocol code derive from.          |
+
+## Architecture
+
+```mermaid
+flowchart TB
+    subgraph plugin["PandaBreath plugin"]
+        api["SimpleAPI<br/>GET snapshot · POST commands"]
+        hooks["Hooks<br/>gcode.queuing · print.starting"]
+        ctrl["ChamberController<br/>limits · locks · snapshot"]
+        wd["Watchdog<br/>stale-data timeout"]
+        adapter["PandaProtocolAdapter<br/>WebSocket"]
+        mqtt["MqttBridge<br/>(V1.0.4+)"]
+        flog["Frame log"]
+    end
+    vm["Browser view model"] -- "HTTP" --> api --> ctrl
+    hooks --> ctrl
+    wd --> ctrl
+    ctrl -- "safety and setup frames" --> adapter
+    ctrl -. "routine control" .-> mqtt
+    adapter <-- "ws://device/ws" --> device["Panda Breath"]
+    mqtt <-. "panda_breath topics" .-> broker[("MQTT broker")]
+    adapter --> flog
+    adapter -- "status" --> ctrl
+    ctrl -- "push: snapshot" --> vm
+```
+
+- **The device regulates the chamber itself.** In auto mode it uses its own `hotbedtemp`
+  and `filtertemp` thresholds. The controller only forwards explicit user actions and keeps
+  a snapshot; an earlier local regulator was removed because two regulators fought each
+  other.
+- **Writes are gated** in the controller: observe-only (HTTP 409), the safety lock (HTTP
+  423), the printer-link barrier and the device input limits. Emergency stop bypasses
+  observe-only.
+- **MQTT never carries safety frames.** A broker outage can never block a heater-off; the
+  WebSocket stays the safety and setup path.
+- The **drying interlock** hooks `octoprint.printer.print.starting` (all connectors) and
+  `octoprint.comm.protocol.gcode.queuing` (serial connector only) to block print starts,
+  heating and movement while drying.
+
+### WebSocket protocol
+
+The framing is derived from two MIT-licensed upstream projects,
+[BIQU-Panda-Breath-Mod](https://github.com/jeng37/BIQU-Panda-Breath-Mod) and
+[chamber_control](https://github.com/bula87/chamber_control); their licenses are in
+`licenses/`.
+
+| Frame                                                    | Direction       | Purpose                                                 |
+| -------------------------------------------------------- | --------------- | ------------------------------------------------------- |
+| `{"printer": {"ip", "sn", "access_code"}}`               | plugin → device | Bind; without it the device ignores settings frames.    |
+| `{"query": 1}`                                           | plugin → device | Poll the current status.                                |
+| `{"settings": {"work_on", "work_mode", "set_temp", …}}`  | both            | Write settings; status reports use the same shape.      |
+| `{"printer": {"state": N}}`                              | device → plugin | Paired printer: 2 binding, 3 bound, 4 unreachable.      |
+| `{"response": {"type": …, "ok": 1}}`                     | device → plugin | Acknowledgement of changes made in the device's web UI. |
+
+Work modes on the wire: 0 standby, 1 auto, 2 manual, 3 dry. Status fields include
+`warehouse_temper` (chamber), `set_temp`, `work_on`, `work_mode`, `fw_version`,
+`custom_temp`/`custom_timer` (dry target and hours) and `hotbedtemp`/`filtertemp` (auto
+thresholds). Frames larger than 4 KiB are rejected.
+
+## HTTP API
+
+SimpleAPI under `/api/plugin/pandabreath`. `GET` returns the controller snapshot. Commands
+use `POST` with `{"command": ..., ...}`.
+
+### Permissions
+
+| Permission                   | Allows                                             |
+| ---------------------------- | -------------------------------------------------- |
+| `PLUGIN_PANDABREATH_STATUS`  | Reading the chamber state (sidebar, `GET`).        |
+| `PLUGIN_PANDABREATH_CONTROL` | Target, mode, heater, drying, thresholds, presets. |
+| `PLUGIN_PANDABREATH_ADMIN`   | Lock, unlock and emergency stop.                   |
+
+All three are assigned to the Admins group by default.
+
+### Commands
+
+The plugin exposes a `SimpleApiPlugin` interface. Commands that mutate state
+require the **Control** (or **Administer**) permission and are subject to the
+safety lock and observe-only mode.
+
+| Command                        | Parameters               | Notes                                                                                   |
+| ------------------------------ | ------------------------ | --------------------------------------------------------------------------------------- |
+| `set_target`                   | `value`                  | Chamber target (°C)                                                                     |
+| `set_mode`                     | `mode`                   | `auto` / `manual` / `dry` / `standby`                                                   |
+| `set_heater`                   | `on`                     | Power on/off; on is gated by the [printer-link barrier](Safety.md#printer-link-barrier) |
+| `set_custom_dry`               | `value`, `hours`         | Dry target + timer in one transaction                                                   |
+| `preset_pla` / `preset_petg`   | —                        | Apply a built-in dry preset                                                             |
+| `start_drying` / `stop_drying` | —                        | Control the dry cycle                                                                   |
+| `prepare_drying`               | —                        | Arm the [drying interlock](Safety.md#drying-interlock) (dry-mode only)                  |
+| `cancel_prepare_drying`        | —                        | Disarm the drying interlock without changing mode                                       |
+| `set_filter_threshold`         | `value`                  | Filter-fan activation threshold                                                         |
+| `set_heater_threshold`         | `value`                  | Heater activation threshold                                                             |
+| `scan_printers`                | —                        | Trigger a printer scan                                                                  |
+| `refresh_settings`             | —                        | Re-read device settings                                                                 |
+| `save_custom_preset`           | `name`, `value`, `hours` | Save (or replace) a user-defined drying preset                                          |
+| `delete_custom_preset`         | `name`                   | Delete a user-defined drying preset                                                     |
+| `lock` / `unlock`              | —                        | Engage/release the safety lock (Administer permission)                                  |
+| `emergency_stop`               | —                        | Hard stop, bypasses observe-only (Administer permission)                                |
+
+Mutating commands return **409** under observe-only and **423** when locked.
+
+## Capturing frames
+
+To see what a new firmware changed, record one capture per firmware and diff them:
+
+```bash
+python3 tools/capture_session.py --url http://octopi.local --api-key "$API_KEY" --label v1.0.3
+# flash the new firmware, then
+python3 tools/capture_session.py --url http://octopi.local --api-key "$API_KEY" --label v1.0.4
+python3 tools/frame_diff.py captures/<v1.0.3 file>.jsonl captures/<v1.0.4 file>.jsonl
+```
+
+The capture enables the frame log, forces a reconnect so the device re-sends its full
+settings, cycles through the safe API commands and saves the resulting `frames_*.jsonl`
+under `./captures` (`--out-dir`).
+
+## Translations
+
+UI strings live in the templates and the view model; the catalogs are managed with pybabel
+(`translations/README.txt`). CI checks that the catalogs match the source strings.
+
+## Releases
+
+The version lives only in `pyproject.toml`. Pushing a tag `vX.Y.Z` that matches it runs
+`release.yaml`, which builds wheel, sdist and the plugin zip and creates a draft release;
+publish it by hand. Tags with `a`, `b`, `rc` or `dev` become pre-releases.
+
+## Documentation and wiki sync
+
+`docs/` is the source of this wiki: every `docs/*.md` file is a wiki page and the filename is
+the page name. The `wiki-sync` workflow copies them to the wiki on every push to the release
+or the development branch that touches the docs, the screenshots or the code, and regenerates
+the [Code Reference][code-reference] from the docstrings. Edits made directly in the wiki are
+overwritten by the next sync; change the file under `docs/` instead, and link another page as
+`Page.md`: the sync turns that into a wiki link. `Home`, `_Sidebar` and `_Footer` live only
+in the wiki. Preview the generated pages locally with:
+
+```bash
+python .github/scripts/build_wiki.py /tmp/wiki-preview
+```
+
+[code-reference]: https://github.com/Ajimaru/OctoPrint-PandaBreath/wiki/Code-Reference
