@@ -175,7 +175,7 @@ rejects out-of-range input before sending a frame:
 | Filter threshold (°C) | 0   | 120                               |
 | Heater threshold (°C) | 40  | 120                               |
 | Dry target (°C)       | 40  | 60                                |
-| Dry timer (hours)     | 1   | 99 (the device ignores timers under 2 h) |
+| Dry timer (hours)     | 1   | 99                                |
 
 ## Recovery checklist
 

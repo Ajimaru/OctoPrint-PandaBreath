@@ -31,8 +31,6 @@ CI runs the tests on OctoPrint 1.x and 2.x with every supported Python version (
 | `octoprint_pandabreath/frame_log.py`   | Persistent JSONL frame log with retention.                                                      |
 | `octoprint_pandabreath/static/js/`     | View model for tab, sidebar, navbar E-stop and settings.                                        |
 | `tests/`                               | pytest suite: controller, protocol, MQTT bridge, presets, drying interlock, frame log.           |
-| `tools/capture_session.py`             | Records a labelled frame-log capture through the REST API, e.g. once per firmware.              |
-| `tools/frame_diff.py`                  | Diffs two captures to show what changed between firmware versions.                              |
 | `licenses/`                            | Licenses of the MIT-licensed upstream projects parts of the protocol code derive from.          |
 
 ## Architecture
@@ -137,18 +135,11 @@ Mutating commands return **409** under observe-only and **423** when locked.
 
 ## Capturing frames
 
-To see what a new firmware changed, record one capture per firmware and diff them:
-
-```bash
-python3 tools/capture_session.py --url http://octopi.local --api-key "$API_KEY" --label v1.0.3
-# flash the new firmware, then
-python3 tools/capture_session.py --url http://octopi.local --api-key "$API_KEY" --label v1.0.4
-python3 tools/frame_diff.py captures/<v1.0.3 file>.jsonl captures/<v1.0.4 file>.jsonl
-```
-
-The capture enables the frame log, forces a reconnect so the device re-sends its full
-settings, cycles through the safe API commands and saves the resulting `frames_*.jsonl`
-under `./captures` (`--out-dir`).
+To see what a new firmware changed, turn on `frame_log_enabled` and `debug_panel_enabled`
+(see [Configuration](Configuration.md#diagnostics)), reconnect so the device re-sends its
+full settings, use each control once and download the day's `frames_*.jsonl` from the
+persistent frame log in the Debug subtab (or `GET /plugin/pandabreath/frame_logs`). Record
+one file per firmware and compare them.
 
 ## Translations
 
