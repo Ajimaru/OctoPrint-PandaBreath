@@ -7,11 +7,11 @@ an unreachable printer, an over-temperature reading — does not leave the
 chamber heating unattended. This page documents each mechanism, how it
 behaves, and how to recover from it.
 
-!!! warning "The plugin is an assistant, not a replacement for the device"
-    The Panda Breath firmware enforces its own limits. PandaBreath mirrors
-    those limits and adds OctoPrint-side guards, but you remain responsible
-    for safe operation, adequate ventilation, and not leaving prints
-    unattended.
+> [!WARNING]
+> **The plugin is an assistant, not a replacement for the device.** The Panda Breath firmware enforces its own limits. PandaBreath mirrors
+> those limits and adds OctoPrint-side guards, but you remain responsible
+> for safe operation, adequate ventilation, and not leaving prints
+> unattended.
 
 ## Observe-only mode
 
@@ -26,9 +26,9 @@ Keep observe-only enabled until you have confirmed, from the logs and the
 live status, that the plugin reads your device correctly. Only then disable it
 to allow write control.
 
-!!! note "Emergency stop still works in observe-only"
-    The emergency-stop `heater_off` frame is on the observe-safe whitelist, so
-    it always reaches the device even while normal writes are suppressed.
+> [!NOTE]
+> **Emergency stop still works in observe-only.** The emergency-stop `heater_off` frame is on the observe-safe whitelist, so
+> it always reaches the device even while normal writes are suppressed.
 
 ## Safety lock
 
@@ -49,10 +49,10 @@ when the underlying condition resolves. The three **manual** locks (`user`,
 `estop`, `over_temp`) stay engaged until you press Unlock — they represent a
 deliberate or hard-fault state that an operator should acknowledge.
 
-!!! important "Locks do not override each other"
-    An auto-releasing lock never clobbers a manual one. If you engage a `user`
-    lock and the printer link then drops and recovers, the `user` lock
-    survives — only the operator can release it.
+> [!IMPORTANT]
+> **Locks do not override each other.** An auto-releasing lock never clobbers a manual one. If you engage a `user`
+> lock and the printer link then drops and recovers, the `user` lock
+> survives — only the operator can release it.
 
 ## Emergency stop
 
@@ -96,18 +96,18 @@ interlock keeps those two uses from clashing in both directions.
 Stopping the cycle (or cancelling from the dialog before it starts) clears
 `drying_prepared` and disarms the interlock immediately.
 
-!!! warning "The heating/movement block depends on the printer connector"
-    The G-code block above only works for OctoPrint's built-in **serial**
-    connector — it hooks the legacy `octoprint.comm.protocol.gcode.queuing`
-    pipeline, which third-party connectors (Moonraker/Klipper bridges, and
-    others) bypass entirely by talking straight to their own backend. The
-    plugin detects this (`gcode_hook_effective` in the snapshot) and shows
-    a warning in the Prepare Drying dialog and the Drying tab when it
-    can't back the lock with an enforced block. **Print starts stay
-    blocked everywhere** — that hook is connector-agnostic — but on a
-    non-serial connector, treat the heating/movement lock as advisory
-    only and keep the printer's other controls (terminal, macros, jog)
-    away from other operators while drying.
+> [!WARNING]
+> **The heating/movement block depends on the printer connector.** The G-code block above only works for OctoPrint's built-in **serial**
+> connector — it hooks the legacy `octoprint.comm.protocol.gcode.queuing`
+> pipeline, which third-party connectors (Moonraker/Klipper bridges, and
+> others) bypass entirely by talking straight to their own backend. The
+> plugin detects this (`gcode_hook_effective` in the snapshot) and shows
+> a warning in the Prepare Drying dialog and the Drying tab when it
+> can't back the lock with an enforced block. **Print starts stay
+> blocked everywhere** — that hook is connector-agnostic — but on a
+> non-serial connector, treat the heating/movement lock as advisory
+> only and keep the printer's other controls (terminal, macros, jog)
+> away from other operators while drying.
 
 ## Printer-link barrier
 
@@ -175,7 +175,7 @@ rejects out-of-range input before sending a frame:
 | Filter threshold (°C) | 0   | 120                               |
 | Heater threshold (°C) | 40  | 120                               |
 | Dry target (°C)       | 40  | 60                                |
-| Dry timer (hours)     | 1   | 99                                |
+| Dry timer (hours)     | 1   | 99 (the device ignores timers under 2 h) |
 
 ## Recovery checklist
 
@@ -186,6 +186,3 @@ rejects out-of-range input before sending a frame:
 | Heater shut off after a hot reading      | `over_temp`      | Investigate the cause, then press Unlock                         |
 | Locked after pressing Stop               | `estop` / `user` | Press Unlock when ready to resume                                |
 | Print start / heating / movement refused | drying interlock | Stop drying (or Cancel in the Prepare Drying dialog)             |
-
-See also: [Configuration](configuration.md) ·
-[Troubleshooting](troubleshooting.md)
