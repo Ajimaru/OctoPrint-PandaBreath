@@ -32,6 +32,7 @@ CI runs the tests on OctoPrint 1.x and 2.x with every supported Python version (
 | `octoprint_pandabreath/static/js/`     | View model for tab, sidebar, navbar E-stop and settings.                                        |
 | `tests/`                               | pytest suite: controller, protocol, MQTT bridge, presets, drying interlock, frame log.           |
 | `licenses/`                            | Licenses of the MIT-licensed upstream projects parts of the protocol code derive from.          |
+| `translations/`                        | Babel catalogs (see `translations/README.txt`).                                                 |
 
 ## Architecture
 
@@ -143,8 +144,22 @@ one file per firmware and compare them.
 
 ## Translations
 
-UI strings live in the templates and the view model; the catalogs are managed with pybabel
-(`translations/README.txt`). CI checks that the catalogs match the source strings.
+English and German are included; the interface follows OctoPrint's language setting.
+
+- Templates mark text with `{{ _("…") }}`, the JavaScript with `gettext()`. Sentences with
+  values use placeholders, `_.sprintf(gettext("… %(name)s …"), {name: …})`, never concatenated
+  pieces. In templates a literal `%` is written `%%`.
+- `gettext` only exists once OctoPrint has started: call it inside functions or getters, never
+  while a script loads.
+- Strings OctoPrint itself translates (Save, Cancel, …) take OctoPrint's German wording. All
+  catalogs are merged at runtime, so a different translation would also change OctoPrint's own
+  interface.
+- The catalogs are `translations/messages.pot` and
+  `translations/<locale>/LC_MESSAGES/messages.po` with its compiled `.mo`. Both files are copied
+  to `octoprint_pandabreath/translations/`: templates read the `.mo`, the JavaScript strings
+  come from the `.po`. `translations/README.txt` has the pybabel commands.
+- The Translations job of the CI workflow fails when `messages.pot` or a catalog no longer
+  matches the sources.
 
 ## Releases
 

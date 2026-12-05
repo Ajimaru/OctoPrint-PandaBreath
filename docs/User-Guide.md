@@ -7,6 +7,8 @@ target temperature, mode (auto, manual, dry) and power, filament drying with pre
 countdown, and several independent safety guards. Settings are described on the
 [Configuration](Configuration.md) page, the safety mechanisms on the [Safety](Safety.md) page.
 
+The interface follows OctoPrint's language setting; English and German are included.
+
 <img src="../assets/img/status.png" width="588" alt="Status subtab with live values and temperature chart">
 
 ## How it works
