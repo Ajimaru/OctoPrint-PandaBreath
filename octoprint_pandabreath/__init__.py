@@ -68,7 +68,7 @@ CUSTOM_PRESET_NAME_MAX = 32
 # hyphen and underscore. 1..32 chars. Rejects anything that could carry
 # markup/control characters even though Knockout escapes on output.
 CUSTOM_PRESET_NAME_RE = re.compile(
-    r"^[\w \-]{1,%d}$" % CUSTOM_PRESET_NAME_MAX, re.UNICODE
+    rf"^[\w \-]{{1,{CUSTOM_PRESET_NAME_MAX}}}$", re.UNICODE
 )
 
 
@@ -760,21 +760,21 @@ class PandabreathPlugin(
         # with is running a job (or starting/pausing/cancelling one), reject
         # the two commands that would arm a dry cycle. The frontend disables
         # the buttons too, but a direct API call must not bypass this.
-        if command in ("start_drying",) or (
-            command == "set_mode" and data.get("mode") == "dry"
-        ):
-            if self._printer_is_busy():
-                return flask.make_response(
-                    flask.jsonify(
-                        {
-                            "error": (
-                                "Cannot start drying while the printer is "
-                                "running a job or heating."
-                            )
-                        }
-                    ),
-                    409,
-                )
+        if (
+            command in ("start_drying",)
+            or (command == "set_mode" and data.get("mode") == "dry")
+        ) and self._printer_is_busy():
+            return flask.make_response(
+                flask.jsonify(
+                    {
+                        "error": (
+                            "Cannot start drying while the printer is "
+                            "running a job or heating."
+                        )
+                    }
+                ),
+                409,
+            )
         try:
             if not self._apply_control_command(command, data, source="api"):
                 return flask.make_response(
@@ -869,12 +869,12 @@ class PandabreathPlugin(
                 "PandaBreath: refused emergency_stop over MQTT (use the WebSocket/navbar)"
             )
             return
-        if action in ("start_drying",) or (
-            action == "set_mode" and data.get("mode") == "dry"
-        ):
-            if self._printer_is_busy():
-                self._logger.info("PandaBreath: MQTT dry command ignored — printer busy")
-                return
+        if (
+            action in ("start_drying",)
+            or (action == "set_mode" and data.get("mode") == "dry")
+        ) and self._printer_is_busy():
+            self._logger.info("PandaBreath: MQTT dry command ignored — printer busy")
+            return
         if not self._apply_control_command(action, data, source="mqtt"):
             self._logger.warning("PandaBreath: unknown MQTT command '%s'", action)
 
@@ -902,15 +902,14 @@ class PandabreathPlugin(
             Events.PRINT_DONE,
             Events.PRINT_FAILED,
             Events.PRINT_CANCELLED,
-        ):
-            if get_bool(["auto_off_print_end"]):
-                try:
-                    self._controller.set_target(0.0)
-                    self._controller.set_heater(False)
-                except (ValueError, PermissionError):
-                    self._logger.exception(
-                        "PandaBreath: failed to apply auto-off at print end"
-                    )
+        ) and get_bool(["auto_off_print_end"]):
+            try:
+                self._controller.set_target(0.0)
+                self._controller.set_heater(False)
+            except (ValueError, PermissionError):
+                self._logger.exception(
+                    "PandaBreath: failed to apply auto-off at print end"
+                )
 
     # ---- Print-start hook --------------------------------------------
 
@@ -1559,7 +1558,7 @@ __plugin_implementation__ = None
 __plugin_hooks__ = None
 
 
-def __plugin_load__():  # noqa: N807  (mandatory OctoPrint loader hook name)
+def __plugin_load__():  # mandatory OctoPrint loader hook name
     """OctoPrint plugin entry point — wires implementation and hooks."""
     # Set the module-level attributes that OctoPrint's plugin loader reads
     # after this function returns. Done via ``setattr`` on the module

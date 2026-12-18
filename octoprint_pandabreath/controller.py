@@ -204,7 +204,7 @@ class ChamberController:  # pylint: disable=too-many-instance-attributes
             try:
                 if sink(verb, **params):
                     return
-            except Exception:  # pylint: disable=broad-exception-caught
+            except Exception:  # noqa: BLE001  # pylint: disable=broad-exception-caught
                 self._log.warning(
                     "ChamberController: control sink failed for %s, "
                     "falling back to WebSocket",
@@ -218,7 +218,7 @@ class ChamberController:  # pylint: disable=too-many-instance-attributes
         for cb in list(self._listeners):
             try:
                 cb(snapshot)
-            except Exception:  # pylint: disable=broad-exception-caught
+            except Exception:  # noqa: BLE001  # pylint: disable=broad-exception-caught
                 # Listener callbacks are arbitrary user code (plugin
                 # message dispatch, UI updates) — one misbehaving
                 # listener must not block the others or stop the
@@ -448,7 +448,7 @@ class ChamberController:  # pylint: disable=too-many-instance-attributes
         # device, even when normal write traffic is suppressed.
         try:
             self._adapter.send_command("heater_off")
-        except Exception:  # pylint: disable=broad-exception-caught
+        except Exception:  # noqa: BLE001  # pylint: disable=broad-exception-caught
             # Emergency stop must not surface adapter/transport errors —
             # the internal state is already flipped to locked above, and
             # the user-facing safety guarantee holds regardless of
@@ -744,14 +744,12 @@ class ChamberController:  # pylint: disable=too-many-instance-attributes
         last_rx = self._adapter.last_rx_timestamp()
         if last_rx == 0:
             return
-        if time.time() - last_rx > self._timeout:
-            if not self._locked:
-                self._log.warning(
-                    "ChamberController: no data for %.1fs — "
-                    "locking and shutting heater off",
-                    self._timeout,
-                )
-                self.lock(reason="timeout")
+        if time.time() - last_rx > self._timeout and not self._locked:
+            self._log.warning(
+                "ChamberController: no data for %.1fs — locking and shutting heater off",
+                self._timeout,
+            )
+            self.lock(reason="timeout")
 
     # ---- internals --------------------------------------------------
 
