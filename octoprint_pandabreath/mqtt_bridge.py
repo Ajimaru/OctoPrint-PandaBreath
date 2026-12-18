@@ -157,11 +157,11 @@ class MqttBridge:
         self._started = False
         try:
             self._client.loop_stop()
-        except Exception:  # pylint: disable=broad-exception-caught
+        except Exception:  # noqa: BLE001  # pylint: disable=broad-exception-caught
             self._log.debug("MqttBridge: loop_stop raised", exc_info=True)
         try:
             self._client.disconnect()
-        except Exception:  # pylint: disable=broad-exception-caught
+        except Exception:  # noqa: BLE001  # pylint: disable=broad-exception-caught
             self._log.debug("MqttBridge: disconnect raised", exc_info=True)
         self._log.info("MqttBridge: stopped")
 
@@ -179,7 +179,7 @@ class MqttBridge:
         try:
             payload = json.dumps(snapshot, default=str)
             self._client.publish(topic, payload, qos=0, retain=True)
-        except Exception:  # pylint: disable=broad-exception-caught
+        except Exception:  # noqa: BLE001  # pylint: disable=broad-exception-caught
             self._log.debug("MqttBridge: publish_state failed", exc_info=True)
 
     # ---- outbound: send a control command to the device -------------
@@ -199,7 +199,7 @@ class MqttBridge:
         try:
             self._client.publish(topic, json.dumps(payload), qos=1)
             return True
-        except Exception:  # pylint: disable=broad-exception-caught
+        except Exception:  # noqa: BLE001  # pylint: disable=broad-exception-caught
             self._log.debug("MqttBridge: device command failed", exc_info=True)
             return False
 
@@ -334,7 +334,7 @@ class MqttBridge:
             return
         try:
             self._command_handler(action, data)
-        except Exception:  # pylint: disable=broad-exception-caught
+        except Exception:  # noqa: BLE001  # pylint: disable=broad-exception-caught
             # The handler is the plugin's validated dispatch; it may raise
             # ValueError/PermissionError for bad input or lock/observe-only.
             # On the network thread we only log — there is no client to

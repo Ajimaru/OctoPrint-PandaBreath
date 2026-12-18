@@ -56,14 +56,14 @@ from typing import Any, cast
 
 try:
     import websocket  # type: ignore  # from websocket-client
-except Exception:  # pragma: no cover
+except Exception:  # noqa: BLE001  # pragma: no cover
     websocket = None  # type: ignore[assignment]
 
 try:
     import asyncio  # type: ignore
 
     import websockets  # type: ignore
-except Exception:  # pragma: no cover
+except Exception:  # noqa: BLE001  # pragma: no cover
     websockets = None  # type: ignore[assignment]
     asyncio = None  # type: ignore[assignment]
 
@@ -297,7 +297,7 @@ class PandaProtocolAdapter:
         if isinstance(frame, (bytes, bytearray)):
             try:
                 frame = frame.decode("utf-8", errors="replace")
-            except Exception:
+            except Exception:  # noqa: BLE001
                 frame = "<binary>"
         if frame is None:
             return
@@ -308,7 +308,7 @@ class PandaProtocolAdapter:
         # destroy the JSON.
         try:
             self._on_frame_persist(direction, frame)
-        except Exception:
+        except Exception:  # noqa: BLE001
             self._log.exception("PandaProtocolAdapter: on_frame_persist callback failed")
         # Truncate the in-memory copy so the debug panel cannot be DoS'd
         # by a chatty peer.
@@ -319,7 +319,7 @@ class PandaProtocolAdapter:
             self._frame_history.append(entry)
         try:
             self._on_frame(direction, frame)
-        except Exception:
+        except Exception:  # noqa: BLE001
             self._log.exception("PandaProtocolAdapter: on_frame callback failed")
 
     def _build_ssl_context(self, server_side):
@@ -487,7 +487,7 @@ class PandaProtocolAdapter:
                     sock.send(frame)
             self._record_frame("tx", frame)
             return True
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             self._log.warning("PandaProtocolAdapter: send failed: %s", exc)
             return False
 
@@ -708,7 +708,7 @@ class PandaProtocolAdapter:
         if snapshot is not None:
             try:
                 self._on_status(snapshot)
-            except Exception:
+            except Exception:  # noqa: BLE001
                 self._log.exception("PandaProtocolAdapter: on_status callback failed")
         return peer_authenticated
 
@@ -726,7 +726,7 @@ class PandaProtocolAdapter:
         while not self._stop_event.is_set():
             try:
                 asyncio.run(self._serve_forever())
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 self._log_reconnect_error(exc)
             if self._stop_event.is_set():
                 break
@@ -763,7 +763,7 @@ class PandaProtocolAdapter:
 
         try:
             ssl_ctx = self._build_ssl_context(server_side=True)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             self._log.error("PandaProtocolAdapter: TLS setup failed: %s", exc)
             self._active_loop = None
             return
@@ -881,7 +881,7 @@ class PandaProtocolAdapter:
                     if not raw:
                         break
                     peer_authenticated = self._handle_inbound(raw, peer_authenticated)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 self._log_reconnect_error(exc)
             finally:
                 self._close_active_socket()
@@ -1036,7 +1036,7 @@ class PandaProtocolAdapter:
             result = close()  # pylint: disable=not-callable
             if self._active_loop and asyncio is not None and asyncio.iscoroutine(result):
                 asyncio.run_coroutine_threadsafe(result, self._active_loop)
-        except Exception:
+        except Exception:  # noqa: BLE001
             self._log.debug("PandaProtocolAdapter: close raised", exc_info=True)
 
     def _set_connected(self, value):
@@ -1051,5 +1051,5 @@ class PandaProtocolAdapter:
         self._connected = value
         try:
             self._on_connection_change(value)
-        except Exception:
+        except Exception:  # noqa: BLE001
             self._log.exception("PandaProtocolAdapter: on_connection_change failed")

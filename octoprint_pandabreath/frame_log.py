@@ -163,7 +163,8 @@ class FrameLog:
         self._safe_close()
         self._current_day = today
         try:
-            self._fp = open(path, "a", encoding="utf-8")
+            # Held open across writes on purpose; _safe_close() releases it.
+            self._fp = open(path, "a", encoding="utf-8")  # noqa: SIM115
         except OSError:
             self._log.exception("FrameLog: cannot open %s", path)
             self._fp = None

@@ -1017,10 +1017,11 @@ $(function () {
                     dir: message.dir,
                     frame: message.frame
                 });
-                var arr = self.frames();
-                arr.push(entry);
-                if (arr.length > MAX_UI_FRAMES) arr = arr.slice(-MAX_UI_FRAMES);
-                self.frames(arr);
+                var frameList = self.frames();
+                frameList.push(entry);
+                if (frameList.length > MAX_UI_FRAMES)
+                    frameList = frameList.slice(-MAX_UI_FRAMES);
+                self.frames(frameList);
             } else {
                 // Older snapshot format: bare snapshot object.
                 self.applyState(message);
