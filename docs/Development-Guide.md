@@ -10,13 +10,18 @@ Function-level documentation generated from the docstrings and JSDoc comments is
 git clone https://github.com/Ajimaru/OctoPrint-PandaBreath.git
 cd OctoPrint-PandaBreath
 python -m venv .venv && source .venv/bin/activate
-pip install octoprint pytest pre-commit
-pip install -e .
+pip install octoprint pre-commit
+pip install -e ".[test]"         # pytest + pytest-cov: pyproject's addopts use --cov
 pre-commit install
 
 pytest
 pre-commit run --all-files
 ```
+
+`pre-commit run --all-files` reports `don't commit to branch` as **Failed** while `main`,
+`master`, `dev` or `testing` is checked out: the `no-commit-to-branch` hook blocks direct
+commits to those branches on purpose. Work on a feature branch, or skip that hook for a
+one-off check: `SKIP=no-commit-to-branch pre-commit run --all-files`.
 
 CI runs the tests on OctoPrint 1.x and 2.x with every supported Python version (3.9–3.15).
 
