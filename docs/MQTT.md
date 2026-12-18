@@ -81,6 +81,3 @@ Inbound commands on `<base>/command` use the controller verb form:
    discovered (see the OctoPrint log, `MqttBridge:` prefix).
 5. Drive the chamber from the UI — control now flows over MQTT, with the
    WebSocket as automatic fallback.
-
-See also: [Configuration](configuration.md) · [Safety](safety.md) ·
-[Troubleshooting](troubleshooting.md#mqtt-problems)

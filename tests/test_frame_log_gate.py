@@ -61,8 +61,8 @@ def test_frame_log_gate(tmp_path, debug, persist, expect_open):
         frame_log_enabled=persist,
         frame_log_retention_days=7,
     )
-    getattr(plugin, "_refresh_frame_log")()
-    frame_log = getattr(plugin, "_frame_log")
+    plugin._refresh_frame_log()
+    frame_log = plugin._frame_log
     assert (frame_log is not None) is expect_open
     if frame_log is not None:
         frame_log.close()
@@ -77,43 +77,37 @@ def test_disabling_debug_closes_open_log(tmp_path):
         frame_log_enabled=True,
         frame_log_retention_days=7,
     )
-    getattr(plugin, "_refresh_frame_log")()
-    assert getattr(plugin, "_frame_log") is not None
+    plugin._refresh_frame_log()
+    assert plugin._frame_log is not None
 
-    setattr(
-        plugin,
-        "_settings",
-        FakeSettings(
-            debug_panel_enabled=False,
-            frame_log_enabled=True,
-            frame_log_retention_days=7,
-        ),
+    plugin._settings = FakeSettings(
+        debug_panel_enabled=False, frame_log_enabled=True, frame_log_retention_days=7
     )
-    getattr(plugin, "_refresh_frame_log")()
-    assert getattr(plugin, "_frame_log") is None
+    plugin._refresh_frame_log()
+    assert plugin._frame_log is None
 
 
 def _frame_plugin(tmp_path, **bools):
     """Plugin instance whose live frame broadcasts are recorded."""
     plugin = _plugin(tmp_path, **bools)
-    setattr(plugin, "_frame_push_lock", threading.Lock())
-    setattr(plugin, "_frame_push_last", 0.0)
+    plugin._frame_push_lock = threading.Lock()
+    plugin._frame_push_last = 0.0
     plugin.pushed = []
-    setattr(plugin, "_send_plugin_message", plugin.pushed.append)
+    plugin._send_plugin_message = plugin.pushed.append
     return plugin
 
 
 def test_live_frames_not_broadcast_with_debug_panel_off(tmp_path):
     """With the debug panel off, no client uses live frames - none are sent."""
     plugin = _frame_plugin(tmp_path, debug_panel_enabled=False)
-    getattr(plugin, "_on_frame")("rx", '{"settings": {}}')
+    plugin._on_frame("rx", '{"settings": {}}')
     assert not plugin.pushed
 
 
 def test_live_frames_broadcast_with_debug_panel_on(tmp_path):
     """With the debug panel on, a frame reaches the clients."""
     plugin = _frame_plugin(tmp_path, debug_panel_enabled=True)
-    getattr(plugin, "_on_frame")("rx", '{"settings": {}}')
+    plugin._on_frame("rx", '{"settings": {}}')
     assert len(plugin.pushed) == 1
     assert plugin.pushed[0]["kind"] == "frame"
     assert plugin.pushed[0]["dir"] == "rx"
@@ -123,7 +117,7 @@ def test_live_frames_broadcast_with_debug_panel_on(tmp_path):
 def test_enabling_debug_panel_resumes_live_frames(tmp_path):
     """The gate reads the setting live: enabling the panel needs no restart."""
     plugin = _frame_plugin(tmp_path, debug_panel_enabled=False)
-    getattr(plugin, "_on_frame")("rx", "before")
-    setattr(plugin, "_settings", FakeSettings(debug_panel_enabled=True))
-    getattr(plugin, "_on_frame")("rx", "after")
+    plugin._on_frame("rx", "before")
+    plugin._settings = FakeSettings(debug_panel_enabled=True)
+    plugin._on_frame("rx", "after")
     assert [message["frame"] for message in plugin.pushed] == ["after"]

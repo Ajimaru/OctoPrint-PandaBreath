@@ -44,7 +44,7 @@ def _install_octoprint_stubs():
         babel = _module("flask_babel")
         # setattr (not ``babel.gettext = ...``) so static checkers don't
         # flag attribute assignment on the dynamically-built ModuleType.
-        setattr(babel, "gettext", lambda s, *a, **k: s)
+        babel.gettext = lambda s, *a, **k: s
 
     # octoprint.plugin mixins, access control, events, util.RepeatedTimer
     try:
@@ -72,31 +72,25 @@ def _install_octoprint_stubs():
         def _route(*_a, **_k):
             return lambda fn: fn
 
-        setattr(
-            plugin,
-            "BlueprintPlugin",
-            type(
-                "BlueprintPlugin",
-                (object,),
-                {"route": staticmethod(_route)},
-            ),
+        plugin.BlueprintPlugin = type(
+            "BlueprintPlugin", (object,), {"route": staticmethod(_route)}
         )
-        setattr(octoprint, "plugin", plugin)
+        octoprint.plugin = plugin
 
         access = _module("octoprint.access")
-        setattr(access, "ADMIN_GROUP", "admins")
+        access.ADMIN_GROUP = "admins"
         perms = _module("octoprint.access.permissions")
-        setattr(perms, "Permissions", type("Permissions", (object,), {}))
-        setattr(access, "permissions", perms)
+        perms.Permissions = type("Permissions", (object,), {})
+        access.permissions = perms
 
         events = _module("octoprint.events")
-        setattr(events, "Events", type("Events", (object,), {}))
+        events.Events = type("Events", (object,), {})
 
         util = _module("octoprint.util")
-        setattr(util, "RepeatedTimer", type("RepeatedTimer", (object,), {}))
-        setattr(octoprint, "util", util)
-        setattr(octoprint, "access", access)
-        setattr(octoprint, "events", events)
+        util.RepeatedTimer = type("RepeatedTimer", (object,), {})
+        octoprint.util = util
+        octoprint.access = access
+        octoprint.events = events
 
 
 _install_octoprint_stubs()

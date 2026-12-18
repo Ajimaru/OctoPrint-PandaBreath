@@ -68,24 +68,24 @@ def _plugin(printer):
 def test_busy_for_each_active_state(flag):
     """Interlock reports busy for each known active OctoPrint predicate."""
     plugin = _plugin(FakePrinter(**{flag: True}))
-    assert getattr(plugin, "_printer_is_busy")() is True
+    assert plugin._printer_is_busy() is True
 
 
 def test_not_busy_when_idle():
     """Interlock reports not busy when no active state predicate is true."""
-    assert getattr(_plugin(FakePrinter()), "_printer_is_busy")() is False
+    assert _plugin(FakePrinter())._printer_is_busy() is False
 
 
 def test_not_busy_without_printer():
     """Interlock reports not busy if no printer interface is available."""
-    assert getattr(_plugin(None), "_printer_is_busy")() is False
+    assert _plugin(None)._printer_is_busy() is False
 
 
 def test_probe_fails_open_on_error():
     """Interlock fails open when probing printer state raises an exception."""
     # A raising predicate must be treated as not-busy so command dispatch
     # never breaks on an availability glitch.
-    assert getattr(_plugin(RaisingPrinter()), "_printer_is_busy")() is False
+    assert _plugin(RaisingPrinter())._printer_is_busy() is False
 
 
 # ---- _printer_is_heating (heater target / hot) ------------------------
@@ -106,19 +106,19 @@ class TempPrinter(FakePrinter):
 def test_busy_when_bed_target_set():
     """A bed target above 0 blocks drying even with no active job."""
     p = TempPrinter({"bed": {"actual": 25.0, "target": 60.0}})
-    assert getattr(_plugin(p), "_printer_is_busy")() is True
+    assert _plugin(p)._printer_is_busy() is True
 
 
 def test_busy_when_hotend_target_set():
     """A hotend target above 0 blocks drying."""
     p = TempPrinter({"tool0": {"actual": 25.0, "target": 210.0}})
-    assert getattr(_plugin(p), "_printer_is_busy")() is True
+    assert _plugin(p)._printer_is_busy() is True
 
 
 def test_busy_when_bed_still_hot_no_target():
     """A bed actual at/above the hot threshold blocks drying (cool-down)."""
     p = TempPrinter({"bed": {"actual": 55.0, "target": 0.0}})
-    assert getattr(_plugin(p), "_printer_is_busy")() is True
+    assert _plugin(p)._printer_is_busy() is True
 
 
 def test_not_busy_when_cold_and_no_target():
@@ -129,7 +129,7 @@ def test_not_busy_when_cold_and_no_target():
             "tool0": {"actual": 23.0, "target": 0.0},
         }
     )
-    assert getattr(_plugin(p), "_printer_is_busy")() is False
+    assert _plugin(p)._printer_is_busy() is False
 
 
 def test_chamber_temp_is_ignored():
@@ -137,7 +137,7 @@ def test_chamber_temp_is_ignored():
     # A hot chamber (the Panda itself) is exactly the drying case — it must
     # not be mistaken for the printer being hot.
     p = TempPrinter({"chamber": {"actual": 55.0, "target": 50.0}})
-    assert getattr(_plugin(p), "_printer_is_busy")() is False
+    assert _plugin(p)._printer_is_busy() is False
 
 
 def test_heating_probe_fails_open_when_temps_raise():
@@ -147,13 +147,13 @@ def test_heating_probe_fails_open_when_temps_raise():
         def get_current_temperatures(self):
             raise RuntimeError("boom")
 
-    assert getattr(_plugin(RaisingTemps()), "_printer_is_busy")() is False
+    assert _plugin(RaisingTemps())._printer_is_busy() is False
 
 
 def test_heating_handles_missing_temps():
     """Empty/None temperatures do not block drying."""
-    assert getattr(_plugin(TempPrinter({})), "_printer_is_busy")() is False
-    assert getattr(_plugin(TempPrinter(None)), "_printer_is_busy")() is False
+    assert _plugin(TempPrinter({}))._printer_is_busy() is False
+    assert _plugin(TempPrinter(None))._printer_is_busy() is False
 
 
 # ---- _gcode_hook_effective (connector-type probe) ----------------------
@@ -182,22 +182,22 @@ class ConnectorPrinter(FakePrinter):
 
 def test_gcode_hook_effective_for_serial_connector():
     p = ConnectorPrinter("serial")
-    assert getattr(_plugin(p), "_gcode_hook_effective")() is True
+    assert _plugin(p)._gcode_hook_effective() is True
 
 
 def test_gcode_hook_not_effective_for_other_connector():
     p = ConnectorPrinter("moonraker")
-    assert getattr(_plugin(p), "_gcode_hook_effective")() is False
+    assert _plugin(p)._gcode_hook_effective() is False
 
 
 def test_gcode_hook_effective_when_connector_unknown():
     """Fails open (True) rather than flag a false "unprotected" warning."""
     p = ConnectorPrinter(None)
-    assert getattr(_plugin(p), "_gcode_hook_effective")() is True
+    assert _plugin(p)._gcode_hook_effective() is True
 
 
 def test_gcode_hook_effective_without_printer():
-    assert getattr(_plugin(None), "_gcode_hook_effective")() is True
+    assert _plugin(None)._gcode_hook_effective() is True
 
 
 def test_gcode_hook_effective_fails_open_on_error():
@@ -206,4 +206,4 @@ def test_gcode_hook_effective_fails_open_on_error():
         def connection_state(self):
             raise RuntimeError("boom")
 
-    assert getattr(_plugin(RaisingConnectionState()), "_gcode_hook_effective")() is True
+    assert _plugin(RaisingConnectionState())._gcode_hook_effective() is True

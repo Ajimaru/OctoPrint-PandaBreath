@@ -482,7 +482,7 @@ class ChamberController:  # pylint: disable=too-many-instance-attributes
             )
         if not DEVICE_DRY_TIMER_MIN <= hours <= DEVICE_DRY_TIMER_MAX:
             raise ValueError(
-                f"dry timer must be {DEVICE_DRY_TIMER_MIN}-" f"{DEVICE_DRY_TIMER_MAX} h"
+                f"dry timer must be {DEVICE_DRY_TIMER_MIN}-{DEVICE_DRY_TIMER_MAX} h"
             )
         self._ensure_unlocked()
         if self._is_observe_only():
@@ -816,8 +816,7 @@ class ChamberController:  # pylint: disable=too-many-instance-attributes
             self._notify()
         elif released_link_lock:
             self._log.info(
-                "ChamberController: printer link bound again, "
-                "releasing printer-link lock"
+                "ChamberController: printer link bound again, releasing printer-link lock"
             )
             self._notify()
 

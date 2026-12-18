@@ -37,9 +37,7 @@ class FrameLog:
         try:
             os.makedirs(self._dir, exist_ok=True)
         except OSError:
-            self._log.exception(
-                "FrameLog: could not create log directory %s", self._dir
-            )
+            self._log.exception("FrameLog: could not create log directory %s", self._dir)
         self._cleanup_old_files()
 
     # ---- public API ------------------------------------------------

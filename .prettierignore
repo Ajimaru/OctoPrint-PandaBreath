@@ -1,9 +1,12 @@
-# MkDocs documentation uses Markdown extensions (admonitions, content
-# tabs, etc.) whose required indentation Prettier strips, breaking how
-# they render. Keep Prettier away from the docs tree; format it by the
-# MkDocs/Material conventions instead.
+# Same scope as the prettier hook in .pre-commit-config.yaml.
+*.md
+*.css
+*.min.js
+**/package.json
+**/package-lock.json
+**/translations/
+**/vendor/
 docs/
-
-# Root README uses GitHub Admonition syntax (> [!NOTE]) which Prettier
-# collapses onto a single line, breaking the rendered output.
-README.md
+scripts/
+archive/
+3rdPartySoftware/

@@ -1,9 +1,15 @@
-/*
- * View model for OctoPrint-PandaBreath
+/**
+ * View model for OctoPrint-PandaBreath: tab, sidebar, navbar emergency stop and settings.
  *
  * License: MIT
  */
 $(function () {
+    /**
+     * View model behind the Panda Breath tab, sidebar widget, navbar E-stop and settings.
+     *
+     * @param {Array} parameters - Injected view models: login state, settings and the
+     *     printer's state and temperature view models.
+     */
     function PandabreathViewModel(parameters) {
         var self = this;
 
@@ -24,11 +30,16 @@ $(function () {
         // Mirrors PRINTER_HOT_THRESHOLD_C in the backend.
         var PRINTER_HOT_THRESHOLD_C = 50.0;
 
-        // True if the paired printer's bed or any hotend has a target set or
-        // is still hot — mirrors the backend's _printer_is_heating(). The
-        // temperatureViewModel exposes a `temperatures` observable keyed by
-        // tool0/bed/... each with `actual`/`target` arrays (latest sample
-        // last); fall back to plain numbers defensively.
+        /**
+         * True if the paired printer's bed or any hotend has a target set or
+         * is still hot — mirrors the backend's _printer_is_heating(). The
+         * temperatureViewModel exposes a `temperatures` observable keyed by
+         * tool0/bed/... each with `actual`/`target` arrays (latest sample
+         * last); fall back to plain numbers defensively.
+         *
+         * @param {*} series - Temperature series or plain number.
+         * @returns {number} Latest value.
+         */
         var _latestTempSample = function (series) {
             var v = ko.unwrap(series);
             if (Array.isArray(v)) {
@@ -40,17 +51,21 @@ $(function () {
             return v;
         };
 
-        // True if any entry in a name-filtered subset of the paired
-        // printer's temperatures has a target set or is still hot.
-        // ``match`` receives the entry name (e.g. "bed", "tool0") and
-        // decides whether it counts towards this check.
+        /**
+         * True if any entry in a name-filtered subset of the paired
+         * printer's temperatures has a target set or is still hot.
+         * ``match`` receives the entry name (e.g. "bed", "tool0") and
+         * decides whether it counts towards this check.
+         *
+         * @param {Function} match - Receives an entry name and returns true if it counts.
+         * @returns {boolean} True if a matching heater is set or hot.
+         */
         var _anyHot = function (match) {
             var tv = self.octoprintTemps;
             if (!tv || !tv.temperatures) return false;
             var temps = ko.unwrap(tv.temperatures) || {};
             for (var name in temps) {
-                if (!Object.prototype.hasOwnProperty.call(temps, name))
-                    continue;
+                if (!Object.prototype.hasOwnProperty.call(temps, name)) continue;
                 if (!match(name)) continue;
                 var entry = temps[name];
                 if (!entry) continue;
@@ -136,13 +151,19 @@ $(function () {
             self._updateSettingsFwBadge();
         });
 
-        // Strip leading "V"/"v" for comparison so "1.0.3" == "V1.0.3".
-        // Exposed on self so Knockout data-bind expressions can call it.
+        /**
+         * Strip leading "V"/"v" for comparison so "1.0.3" == "V1.0.3".
+         * Exposed on self so Knockout data-bind expressions can call it.
+         *
+         * @param {string} v - Firmware version.
+         * @returns {string} Version without the leading V.
+         */
         var _normFw = function (v) {
             return v ? v.replace(/^[Vv]/, "") : "";
         };
         self._normFw = _normFw;
 
+        /** Show the "update available" badge in the settings when a newer firmware exists. */
         self._updateSettingsFwBadge = function () {
             var badge = document.getElementById("pandabreath_fw_update_badge");
             if (!badge) return;
@@ -187,15 +208,14 @@ $(function () {
         self.mqttActive = ko.observable(false);
         self.mqttDeviceBroker = ko.observable(null); // {ip,port,user} | null
 
+        /** Enable or disable the MQTT settings and hints according to firmware support. */
         self._updateMqttSettingsDom = function () {
             var supported = self.mqttSupported();
             var cb = document.getElementById("pandabreath_mqtt_enabled");
             if (cb) cb.disabled = !supported;
             var warn = document.getElementById("pandabreath_mqtt_unsupported");
             if (warn) warn.style.display = supported ? "none" : "";
-            var hintEl = document.getElementById(
-                "pandabreath_mqtt_broker_hint",
-            );
+            var hintEl = document.getElementById("pandabreath_mqtt_broker_hint");
             if (hintEl) {
                 var b = self.mqttDeviceBroker();
                 if (b && b.ip) {
@@ -218,6 +238,7 @@ $(function () {
         self.mqttSupported.subscribe(self._updateMqttSettingsDom);
         self.mqttDeviceBroker.subscribe(self._updateMqttSettingsDom);
 
+        /** Return the plugin's settings observables, or null before settings load. */
         var pbSettings = function () {
             var s =
                 self.settings &&
@@ -226,6 +247,12 @@ $(function () {
                 self.settings.settings.plugins.pandabreath;
             return s || null;
         };
+        /**
+         * Read one plugin setting and unwrap its observable.
+         *
+         * @param {string} name - Setting key.
+         * @returns {*} Value, or null when unset.
+         */
         var readPbSetting = function (name) {
             var s = pbSettings();
             if (!s || !s[name]) return null;
@@ -239,15 +266,13 @@ $(function () {
         });
         self.mqttBridgeStateDisplay = ko.pureComputed(function () {
             if (!readPbSetting("mqtt_enabled")) return gettext("disabled");
-            return self.mqttActive()
-                ? gettext("active")
-                : gettext("enabled, waiting");
+            return self.mqttActive() ? gettext("active") : gettext("enabled, waiting");
         });
         self.mqttSupportBadgeCss = ko.pureComputed(function () {
             return {
                 "label-success": self.mqttSupported(),
                 "label-warning": !self.mqttSupported() && !!self.fwVersion(),
-                "label-info": !self.fwVersion(),
+                "label-info": !self.fwVersion()
             };
         });
         self.mqttBridgeBadgeCss = ko.pureComputed(function () {
@@ -255,7 +280,7 @@ $(function () {
             return {
                 "label-success": enabled && self.mqttActive(),
                 "label-warning": enabled && !self.mqttActive(),
-                "label-info": !enabled,
+                "label-info": !enabled
             };
         });
         self.mqttConfiguredBrokerDisplay = ko.pureComputed(function () {
@@ -285,6 +310,12 @@ $(function () {
         // net_wifi_ssid, printer_name, printer_host, printer_port,
         // printer_scan, printer_list.
         self.diagnostics = ko.observable({});
+        /**
+         * Computed display value for one diagnostics field; empty values show a dash.
+         *
+         * @param {string} key - Field of the diagnostics snapshot.
+         * @returns {Function} Knockout computed.
+         */
         var diagField = function (key) {
             return ko.pureComputed(function () {
                 var v = self.diagnostics()[key];
@@ -300,7 +331,7 @@ $(function () {
             if (v === null || v === undefined) return "—";
             // Common ESP-IDF station states: 3=connected, 2=connecting,
             // 0=idle. Surface raw + label when known.
-            var labels = { 0: "idle", 2: "connecting", 3: "connected" };
+            var labels = {0: "idle", 2: "connecting", 3: "connected"};
             return labels[v] ? v + " (" + labels[v] + ")" : String(v);
         });
         self.netApOnDisplay = ko.pureComputed(function () {
@@ -315,8 +346,7 @@ $(function () {
             var d = self.diagnostics();
             if (!d.printer_name && !d.printer_host) return "—";
             var hostport =
-                (d.printer_host || "?") +
-                (d.printer_port ? ":" + d.printer_port : "");
+                (d.printer_host || "?") + (d.printer_port ? ":" + d.printer_port : "");
             return (d.printer_name || "?") + " @ " + hostport;
         });
         // Mirror the bound-printer summary into the Settings dialog the
@@ -324,9 +354,7 @@ $(function () {
         // SettingsViewModel binding scope, so plain DOM is simpler than
         // wiring a second Knockout root.
         self.pairedPrinterDisplay.subscribe(function (value) {
-            var el = document.getElementById(
-                "pandabreath_paired_printer_inline",
-            );
+            var el = document.getElementById("pandabreath_paired_printer_inline");
             if (el) el.textContent = value || gettext("not bound");
         });
         // True when we actually have pairing info from the device.
@@ -387,7 +415,7 @@ $(function () {
             var labels = {
                 0: gettext("idle"),
                 1: gettext("scanning…"),
-                2: gettext("complete"),
+                2: gettext("complete")
             };
             var label = labels[v];
             return label ? v + " (" + label + ")" : String(v);
@@ -467,6 +495,12 @@ $(function () {
         self.frameLogDir = ko.observable("");
         self.frameLogFiles = ko.observableArray([]);
 
+        /**
+         * Format an epoch timestamp as time of day with milliseconds.
+         *
+         * @param {number} ts - Seconds since the epoch.
+         * @returns {string} Formatted time.
+         */
         var formatTs = function (ts) {
             var d = new Date(ts * 1000);
             var pad = function (n, w) {
@@ -484,12 +518,18 @@ $(function () {
                 pad(d.getMilliseconds(), 3)
             );
         };
+        /**
+         * Add a formatted timestamp to a frame history entry.
+         *
+         * @param {Object} entry - Frame entry with `ts`, `dir` and `frame`.
+         * @returns {Object} Entry with `tsDisplay`.
+         */
         var withDisplay = function (entry) {
             return {
                 ts: entry.ts,
                 dir: entry.dir,
                 frame: entry.frame,
-                tsDisplay: formatTs(entry.ts),
+                tsDisplay: formatTs(entry.ts)
             };
         };
 
@@ -524,6 +564,13 @@ $(function () {
             return !self.observeOnly() && !self.reconnectPending();
         });
 
+        /**
+         * Format a number with one decimal and a unit; missing values show a dash.
+         *
+         * @param {?number} value - Value to format.
+         * @param {string} [unit] - Unit suffix.
+         * @returns {string} Display text.
+         */
         var fmt = function (value, unit) {
             if (value === null || value === undefined) return "—";
             return value.toFixed(1) + (unit || "");
@@ -553,6 +600,13 @@ $(function () {
             };
             return h + "h " + pad(m) + "m " + pad(sec) + "s";
         });
+        /**
+         * Computed display text for an integer observable with a unit.
+         *
+         * @param {Function} obs - Observable holding the number.
+         * @param {string} [unit] - Unit suffix.
+         * @returns {Function} Knockout computed.
+         */
         var intDisplay = function (obs, unit) {
             return ko.pureComputed(function () {
                 var v = obs();
@@ -575,7 +629,7 @@ $(function () {
             var labels = {
                 2: gettext("binding"),
                 3: gettext("connected / idle"),
-                4: gettext("unreachable / error"),
+                4: gettext("unreachable / error")
             };
             var label = labels[v];
             return label ? v + " (" + label + ")" : String(v);
@@ -607,11 +661,17 @@ $(function () {
         self.dryTargetInputFocused = ko.observable(false);
         self.dryTimerInputFocused = ko.observable(false);
 
-        // applyState is called from both the 2 Hz status push and the
-        // explicit REST refresh. To stop edit fields from jittering on
-        // every push, we only sync the editor inputs in the "authoritative"
-        // refresh path (REST GET via self.refresh) — invoked manually
-        // by the user or by autoRefresh after a write.
+        /**
+         * applyState is called from both the 2 Hz status push and the
+         * explicit REST refresh. To stop edit fields from jittering on
+         * every push, we only sync the editor inputs in the "authoritative"
+         * refresh path (REST GET via self.refresh) — invoked manually
+         * by the user or by autoRefresh after a write.
+         *
+         * @param {Object} state - Controller snapshot from a push or the API.
+         * @param {Object} [opts] - Options.
+         * @param {boolean} [opts.syncInputs] - Also overwrite the editor inputs.
+         */
         self.applyState = function (state, opts) {
             if (!state) return;
             var syncInputs = !!(opts && opts.syncInputs);
@@ -634,19 +694,13 @@ $(function () {
                 // Edge: reconnect just completed (offline → online again).
                 // Release the apply-button lockout that scheduleAutoRefresh
                 // set so the user can resume issuing writes.
-                if (
-                    !wasConnected &&
-                    state.connected &&
-                    self.reconnectPending()
-                ) {
+                if (!wasConnected && state.connected && self.reconnectPending()) {
                     self.reconnectPending(false);
                 }
             }
             if ("observe_only" in state) self.observeOnly(!!state.observe_only);
-            if ("drying_prepared" in state)
-                self.dryingPrepared(!!state.drying_prepared);
-            if ("drying_locked" in state)
-                self.dryingLocked(!!state.drying_locked);
+            if ("drying_prepared" in state) self.dryingPrepared(!!state.drying_prepared);
+            if ("drying_locked" in state) self.dryingLocked(!!state.drying_locked);
             if ("gcode_hook_effective" in state)
                 self.gcodeHookEffective(state.gcode_hook_effective !== false);
             if ("fw_version" in state) self.fwVersion(state.fw_version);
@@ -702,19 +756,13 @@ $(function () {
                 }
             }
             if ("printer_type" in state) self.printerType(state.printer_type);
-            if ("printer_state" in state)
-                self.printerState(state.printer_state);
-            if ("mqtt_supported" in state)
-                self.mqttSupported(!!state.mqtt_supported);
+            if ("printer_state" in state) self.printerState(state.printer_state);
+            if ("mqtt_supported" in state) self.mqttSupported(!!state.mqtt_supported);
             if ("mqtt_active" in state) self.mqttActive(!!state.mqtt_active);
             if ("diagnostics" in state && state.diagnostics) {
                 // Merge so a slim status frame doesn't blow away the
                 // network/pairing fields we got from the initial pull.
-                var merged = $.extend(
-                    {},
-                    self.diagnostics(),
-                    state.diagnostics,
-                );
+                var merged = $.extend({}, self.diagnostics(), state.diagnostics);
                 self.diagnostics(merged);
                 // Surface the broker the device itself reports (ha_* keys
                 // from the WS snapshot) for the MQTT settings auto-prefill.
@@ -722,7 +770,7 @@ $(function () {
                     self.mqttDeviceBroker({
                         ip: merged.ha_ip,
                         port: merged.ha_port || 1883,
-                        user: merged.ha_user || "",
+                        user: merged.ha_user || ""
                     });
                 }
             }
@@ -735,10 +783,9 @@ $(function () {
                             tsDisplay: r.ts
                                 ? new Date(r.ts * 1000).toLocaleTimeString()
                                 : "—",
-                            okDisplay:
-                                r.ok === 1 ? "OK" : r.ok === 0 ? "FAIL" : "—",
+                            okDisplay: r.ok === 1 ? "OK" : r.ok === 0 ? "FAIL" : "—"
                         });
-                    }),
+                    })
                 );
             }
             if ("bed_temp_limit" in state) {
@@ -772,24 +819,39 @@ $(function () {
             if ("frame_log" in state && state.frame_log) {
                 self.applyFrameLogStatus(state.frame_log);
             }
-            if (
-                "custom_presets" in state &&
-                Array.isArray(state.custom_presets)
-            ) {
+            if ("custom_presets" in state && Array.isArray(state.custom_presets)) {
                 self.customPresets(state.custom_presets);
             }
         };
 
         // ---- frame log ----
+        /**
+         * Format a file size in B, KB or MB.
+         *
+         * @param {number} bytes - Size in bytes.
+         * @returns {string} Display text.
+         */
         var fmtBytes = function (bytes) {
             if (bytes < 1024) return bytes + " B";
             if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
             return (bytes / 1024 / 1024).toFixed(2) + " MB";
         };
+        /**
+         * Format a modification time in the browser's locale.
+         *
+         * @param {number} epoch - Seconds since the epoch.
+         * @returns {string} Display text.
+         */
         var fmtMtime = function (epoch) {
             var d = new Date(epoch * 1000);
             return d.toLocaleString();
         };
+        /**
+         * Add display texts and the download URL to a frame log file entry.
+         *
+         * @param {Object} entry - File entry with `name`, `size` and `mtime`.
+         * @returns {Object} Entry for the frame log list.
+         */
         var decorateFile = function (entry) {
             return {
                 name: entry.name,
@@ -798,34 +860,42 @@ $(function () {
                 sizeDisplay: fmtBytes(entry.size),
                 mtimeDisplay: fmtMtime(entry.mtime),
                 downloadUrl:
-                    "plugin/pandabreath/frame_logs/" +
-                    encodeURIComponent(entry.name),
+                    "plugin/pandabreath/frame_logs/" + encodeURIComponent(entry.name)
             };
         };
+        /**
+         * Show the frame log state and its files.
+         *
+         * @param {Object} status - Response of `GET /plugin/pandabreath/frame_logs`.
+         */
         self.applyFrameLogStatus = function (status) {
             self.frameLogEnabled(!!status.enabled);
             self.frameLogDir(status.directory || "");
             var files = (status.files || []).map(decorateFile);
             self.frameLogFiles(files);
         };
+        /** Reload the frame log state and file list. */
         self.refreshFrameLog = function () {
-            $.get("plugin/pandabreath/frame_logs").done(
-                self.applyFrameLogStatus,
-            );
+            $.get("plugin/pandabreath/frame_logs").done(self.applyFrameLogStatus);
         };
+        /**
+         * Delete one frame log file after confirmation.
+         *
+         * @param {Object} file - File entry from the list.
+         */
         self.deleteFrameLog = function (file) {
             if (!window.confirm(gettext("Delete ") + file.name + "?")) return;
             $.ajax({
-                url:
-                    "plugin/pandabreath/frame_logs/" +
-                    encodeURIComponent(file.name),
-                method: "DELETE",
+                url: "plugin/pandabreath/frame_logs/" + encodeURIComponent(file.name),
+                method: "DELETE"
             }).done(self.applyFrameLogStatus);
         };
 
-        // Fill the MQTT broker settings from the broker the device itself
-        // reports (WS `ha` block). Password is never auto-filled — the
-        // device redacts it, so the user must (re-)enter it.
+        /**
+         * Fill the MQTT broker settings from the broker the device itself
+         * reports (WS `ha` block). Password is never auto-filled — the
+         * device redacts it, so the user must (re-)enter it.
+         */
         self.prefillMqttFromDevice = function () {
             var b = self.mqttDeviceBroker();
             var s =
@@ -839,6 +909,7 @@ $(function () {
             if (b.user) s.mqtt_username(b.user);
         };
 
+        /** Load the full snapshot from the plugin API and sync the editor inputs. */
         self.refresh = function () {
             var withDebug = self.debugPanelEnabled();
             var url = "plugin/pandabreath";
@@ -847,27 +918,34 @@ $(function () {
                 OctoPrint.getSimpleApiUrl
                     ? OctoPrint.getSimpleApiUrl("pandabreath") +
                           (withDebug ? "?debug=1" : "")
-                    : "/api/" + url,
+                    : "/api/" + url
             ).done(function (data) {
-                self.applyState(data, { syncInputs: true });
+                self.applyState(data, {syncInputs: true});
             });
         };
 
+        /** OctoPrint callback: load the first snapshot. */
         self.onStartupComplete = function () {
             self.refresh();
         };
 
-        // Settings dialog just opened: its DOM now exists, so sync the
-        // MQTT gate/hint/prefill button to current state. Also pull a fresh
-        // snapshot so fw_version (and the ha block) are current.
+        /**
+         * Settings dialog just opened: its DOM now exists, so sync the
+         * MQTT gate/hint/prefill button to current state. Also pull a fresh
+         * snapshot so fw_version (and the ha block) are current.
+         */
         self.onSettingsShown = function () {
             self.refresh();
             self._updateMqttSettingsDom();
         };
 
-        // OctoPrint fires onAfterTabChange when the user switches tabs.
-        // Re-render the chart so Flot picks up the now-visible canvas
-        // dimensions (it can't measure 0x0 elements).
+        /**
+         * OctoPrint fires onAfterTabChange when the user switches tabs.
+         * Re-render the chart so Flot picks up the now-visible canvas
+         * dimensions (it can't measure 0x0 elements).
+         *
+         * @param {string} current - Selector of the tab now shown.
+         */
         self.onAfterTabChange = function (current) {
             if (current === "#tab_plugin_pandabreath") {
                 self.renderChart();
@@ -877,22 +955,14 @@ $(function () {
         // The chart sits inside the Overview sub-tab. Re-render whenever
         // that pane is shown so Flot has correct dimensions after the
         // user switches back from another sub-tab.
-        $(document).on(
-            "shown",
-            'a[href="#pandabreath_sub_status"]',
-            function () {
-                self.renderChart();
-            },
-        );
+        $(document).on("shown", 'a[href="#pandabreath_sub_status"]', function () {
+            self.renderChart();
+        });
         // Pull the frame-log file list when the user opens the Debug tab,
         // so it reflects new daily files without a full status refresh.
-        $(document).on(
-            "shown",
-            'a[href="#pandabreath_sub_debug"]',
-            function () {
-                self.refreshFrameLog();
-            },
-        );
+        $(document).on("shown", 'a[href="#pandabreath_sub_debug"]', function () {
+            self.refreshFrameLog();
+        });
 
         // Cap on client-side incremental history. Matches the backend
         // ring size — older samples fall off the front as new ones arrive.
@@ -905,6 +975,14 @@ $(function () {
         var MIN_SAMPLE_SPACING_MS = 4500;
         var _lastSampleAt = 0;
 
+        /**
+         * OctoPrint callback: apply status pushes, frames and connection changes.
+         *
+         * Temperature samples are added to the chart at most every few seconds.
+         *
+         * @param {string} plugin - Sending plugin's identifier.
+         * @param {Object} message - Push message.
+         */
         self.onDataUpdaterPluginMessage = function (plugin, message) {
             if (plugin !== "pandabreath" || !message) return;
             if (message.kind === "status") {
@@ -922,11 +1000,7 @@ $(function () {
                 ) {
                     _lastSampleAt = now;
                     var arr = self.history();
-                    arr.push([
-                        now / 1000,
-                        snap.chamber_temp,
-                        snap.target_temp || 0,
-                    ]);
+                    arr.push([now / 1000, snap.chamber_temp, snap.target_temp || 0]);
                     if (arr.length > MAX_UI_HISTORY) {
                         arr = arr.slice(-MAX_UI_HISTORY);
                     }
@@ -935,14 +1009,13 @@ $(function () {
             } else if (message.kind === "latest_fw") {
                 if (message.latest_fw_version)
                     self.latestFwVersion(message.latest_fw_version);
-                if (message.latest_fw_url)
-                    self.latestFwVersionUrl(message.latest_fw_url);
+                if (message.latest_fw_url) self.latestFwVersionUrl(message.latest_fw_url);
             } else if (message.kind === "frame") {
                 if (!self.debugPanelEnabled()) return;
                 var entry = withDisplay({
                     ts: message.ts,
                     dir: message.dir,
-                    frame: message.frame,
+                    frame: message.frame
                 });
                 var arr = self.frames();
                 arr.push(entry);
@@ -954,6 +1027,14 @@ $(function () {
             }
         };
 
+        /**
+         * Send an API command, apply the returned snapshot and show errors as toasts.
+         *
+         * @param {string} command - Command name.
+         * @param {Object} [payload] - Command parameters.
+         * @param {Object} [opts] - Options.
+         * @param {boolean} [opts.autoRefresh] - Reload the device state after a write.
+         */
         var post = function (command, payload, opts) {
             opts = opts || {};
             OctoPrint.simpleApiCommand("pandabreath", command, payload || {})
@@ -971,10 +1052,7 @@ $(function () {
                     self.filterThresholdInputFocused(false);
                     self.dryTargetInputFocused(false);
                     self.dryTimerInputFocused(false);
-                    if (
-                        self.targetTemp() !== null &&
-                        self.targetTemp() !== undefined
-                    ) {
+                    if (self.targetTemp() !== null && self.targetTemp() !== undefined) {
                         self.targetInput(self.targetTemp());
                     }
                     if (
@@ -989,10 +1067,7 @@ $(function () {
                     ) {
                         self.heaterThresholdInput(self.bedTempLimit());
                     }
-                    if (
-                        self.dryTarget() !== null &&
-                        self.dryTarget() !== undefined
-                    ) {
+                    if (self.dryTarget() !== null && self.dryTarget() !== undefined) {
                         self.dryTargetInput(self.dryTarget());
                     }
                     if (
@@ -1004,15 +1079,20 @@ $(function () {
                     new PNotify({
                         title: "Panda Breath",
                         text: self._errorText(xhr),
-                        type: "error",
+                        type: "error"
                     });
                 });
         };
 
-        // Pull a human-readable message out of a failed request. The API
-        // replies with a JSON body ({"error": "..."}); show just that
-        // string instead of dumping the raw JSON into the toast. Falls
-        // back to the raw text, then to a generic message.
+        /**
+         * Pull a human-readable message out of a failed request. The API
+         * replies with a JSON body ({"error": "..."}); show just that
+         * string instead of dumping the raw JSON into the toast. Falls
+         * back to the raw text, then to a generic message.
+         *
+         * @param {Object} xhr - Failed request.
+         * @returns {string} Message for the toast.
+         */
         self._errorText = function (xhr) {
             var raw = xhr && xhr.responseText;
             if (raw) {
@@ -1027,12 +1107,14 @@ $(function () {
             return gettext("Request failed");
         };
 
-        // Force a reconnect ~1 s after a successful write so the device's
-        // post-write state is reflected in the UI (the firmware doesn't
-        // echo writes on the live session; only a fresh connect re-sends
-        // the full settings payload). The button lockout is driven by
-        // reconnectPending — set here, cleared when the next 'connected'
-        // status push arrives, with a safety timeout as a backstop.
+        /**
+         * Force a reconnect ~1 s after a successful write so the device's
+         * post-write state is reflected in the UI (the firmware doesn't
+         * echo writes on the live session; only a fresh connect re-sends
+         * the full settings payload). The button lockout is driven by
+         * reconnectPending — set here, cleared when the next 'connected'
+         * status push arrives, with a safety timeout as a backstop.
+         */
         self.scheduleAutoRefresh = function () {
             // With active MQTT control there is no write-induced WS reset,
             // and forcing one defeats the point of the MQTT path. Keep a
@@ -1046,11 +1128,7 @@ $(function () {
             if (self.reconnectPending()) return;
             self.reconnectPending(true);
             setTimeout(function () {
-                OctoPrint.simpleApiCommand(
-                    "pandabreath",
-                    "refresh_settings",
-                    {},
-                );
+                OctoPrint.simpleApiCommand("pandabreath", "refresh_settings", {});
             }, 1000);
             // After the reconnect has had time to land a fresh snapshot
             // in the controller, pull it via REST with syncInputs=true
@@ -1067,46 +1145,53 @@ $(function () {
             }, 15000);
         };
 
+        /** Send the chamber target from the input field. */
         self.applyTarget = function () {
             post(
                 "set_target",
-                { value: parseFloat(self.targetInput()) },
-                { autoRefresh: true },
+                {value: parseFloat(self.targetInput())},
+                {autoRefresh: true}
             );
         };
-        // Combined Custom apply — sends target + timer + commit in one
-        // transaction so the user only pays one reconnect cycle.
+        /**
+         * Combined Custom apply — sends target + timer + commit in one
+         * transaction so the user only pays one reconnect cycle.
+         */
         self.applyCustomDry = function () {
             post(
                 "set_custom_dry",
                 {
                     value: parseFloat(self.dryTargetInput()),
-                    hours: parseInt(self.dryTimerInput(), 10),
+                    hours: parseInt(self.dryTimerInput(), 10)
                 },
-                { autoRefresh: true },
+                {autoRefresh: true}
             );
         };
+        /** Apply the built-in PLA drying preset. */
         self.selectPresetPla = function () {
             self.dryPreset("pla");
-            post("preset_pla", {}, { autoRefresh: true });
+            post("preset_pla", {}, {autoRefresh: true});
         };
+        /** Apply the built-in PETG/ABS drying preset. */
         self.selectPresetPetg = function () {
             self.dryPreset("petg");
-            post("preset_petg", {}, { autoRefresh: true });
+            post("preset_petg", {}, {autoRefresh: true});
         };
-        // Save the current Custom target/timer under a user-supplied name.
-        // Client-side validation mirrors the server (which is authoritative):
-        // a friendly early bail keeps a round-trip out of the common cases.
-        // The backend returns {custom_presets: [...]}, which post()->applyState
-        // feeds straight back into self.customPresets — no device I/O, so no
-        // autoRefresh/reconnect.
+        /**
+         * Save the current Custom target/timer under a user-supplied name.
+         * Client-side validation mirrors the server (which is authoritative):
+         * a friendly early bail keeps a round-trip out of the common cases.
+         * The backend returns {custom_presets: [...]}, which post()->applyState
+         * feeds straight back into self.customPresets — no device I/O, so no
+         * autoRefresh/reconnect.
+         */
         self.saveCustomPreset = function () {
             var name = (self.newPresetName() || "").trim();
             if (!name) {
                 new PNotify({
                     title: "Panda Breath",
                     text: gettext("Enter a preset name first."),
-                    type: "error",
+                    type: "error"
                 });
                 return;
             }
@@ -1116,49 +1201,52 @@ $(function () {
                     title: "Panda Breath",
                     text: gettext(
                         "Preset name may use letters, digits, spaces, " +
-                            "'-' and '_' (max 32 chars).",
+                            "'-' and '_' (max 32 chars)."
                     ),
-                    type: "error",
+                    type: "error"
                 });
                 return;
             }
             post("save_custom_preset", {
                 name: name,
                 value: parseFloat(self.dryTargetInput()),
-                hours: parseInt(self.dryTimerInput(), 10),
+                hours: parseInt(self.dryTimerInput(), 10)
             });
             self.newPresetName("");
         };
+        /** Delete the selected custom preset after confirmation. */
         self.deleteCustomPreset = function () {
             var p = self.selectedPreset();
             if (!p || typeof p !== "object") return;
-            if (
-                !window.confirm(gettext("Delete preset") + ' "' + p.name + '"?')
-            ) {
+            if (!window.confirm(gettext("Delete preset") + ' "' + p.name + '"?')) {
                 return;
             }
-            post("delete_custom_preset", { name: p.name });
+            post("delete_custom_preset", {name: p.name});
             self.selectedPreset(null);
         };
+        /** Send the filter-fan activation threshold for auto mode. */
         self.applyFilterThreshold = function () {
             post(
                 "set_filter_threshold",
-                { value: parseFloat(self.filterThresholdInput()) },
-                { autoRefresh: true },
+                {value: parseFloat(self.filterThresholdInput())},
+                {autoRefresh: true}
             );
         };
+        /** Send the heater activation threshold for auto mode. */
         self.applyHeaterThreshold = function () {
             post(
                 "set_heater_threshold",
-                { value: parseFloat(self.heaterThresholdInput()) },
-                { autoRefresh: true },
+                {value: parseFloat(self.heaterThresholdInput())},
+                {autoRefresh: true}
             );
         };
+        /** Start the drying cycle. */
         self.startDrying = function () {
-            post("start_drying", {}, { autoRefresh: true });
+            post("start_drying", {}, {autoRefresh: true});
         };
+        /** Stop the drying cycle. */
         self.stopDrying = function () {
-            post("stop_drying", {}, { autoRefresh: true });
+            post("stop_drying", {}, {autoRefresh: true});
         };
         // ---- Prepare-drying dialog (spans prepare → start → stop) -----
         //
@@ -1187,6 +1275,7 @@ $(function () {
         // going") triggered by the modal's own close (x).
         self.prepareDryingAskCloseConfirm = ko.observable(false);
 
+        /** Open the Prepare drying dialog; skips the checklist if the interlock is already armed. */
         self.prepareDrying = function () {
             self.prepareDryingParkedConfirmed(false);
             self.prepareDryingAskCloseConfirm(false);
@@ -1200,7 +1289,7 @@ $(function () {
             $("#pandabreath_prepare_drying_modal").modal({
                 backdrop: "static",
                 keyboard: false,
-                show: true,
+                show: true
             });
         };
         self.prepareDryingBedOk = ko.pureComputed(function () {
@@ -1216,29 +1305,36 @@ $(function () {
                 self.prepareDryingToolsOk()
             );
         });
+        /** Arm the drying interlock once the checklist is complete and bed and hotends are cold. */
         self.confirmPrepareDrying = function () {
             if (!self.prepareDryingCanConfirm()) return;
-            post("prepare_drying", {}, { autoRefresh: true });
+            post("prepare_drying", {}, {autoRefresh: true});
             self.prepareDryingModalArmed(true);
         };
-        // Reachable only from the close-confirmation sub-panel ("keep
-        // going" — i.e. cancel the close, not the drying session).
+        /**
+         * Reachable only from the close-confirmation sub-panel ("keep
+         * going" — i.e. cancel the close, not the drying session).
+         */
         self.prepareDryingKeepGoing = function () {
             self.prepareDryingAskCloseConfirm(false);
         };
-        // "Stop drying" both inside the control step and as the close-
-        // confirmation's "stop drying" choice: stops the cycle, disarms
-        // the interlock server-side and actually closes the modal.
+        /**
+         * "Stop drying" both inside the control step and as the close-
+         * confirmation's "stop drying" choice: stops the cycle, disarms
+         * the interlock server-side and actually closes the modal.
+         */
         self.stopDryingAndClose = function () {
-            post("stop_drying", {}, { autoRefresh: true });
-            post("cancel_prepare_drying", {}, { autoRefresh: true });
+            post("stop_drying", {}, {autoRefresh: true});
+            post("cancel_prepare_drying", {}, {autoRefresh: true});
             self.prepareDryingAskCloseConfirm(false);
             self.prepareDryingModalArmed(false);
             $("#pandabreath_prepare_drying_modal").modal("hide");
         };
-        // The modal's own (x) button. Before the checklist is confirmed
-        // there is nothing armed yet, so close outright; once armed, ask
-        // "stop drying, or keep going" instead of closing directly.
+        /**
+         * The modal's own (x) button. Before the checklist is confirmed
+         * there is nothing armed yet, so close outright; once armed, ask
+         * "stop drying, or keep going" instead of closing directly.
+         */
         self.requestClosePrepareDrying = function () {
             if (!self.prepareDryingModalArmed()) {
                 $("#pandabreath_prepare_drying_modal").modal("hide");
@@ -1308,16 +1404,16 @@ $(function () {
             if (s === null || s === undefined || s <= 0) return;
             self.dryRemainingS(s - 1);
         }, 1000);
+        /** Ask the device to scan for printers to pair with. */
         self.scanPrinters = function () {
             post("scan_printers");
             new PNotify({
                 title: "Panda Breath",
-                text: gettext(
-                    "Printer scan triggered — refresh in a few seconds.",
-                ),
-                type: "info",
+                text: gettext("Printer scan triggered — refresh in a few seconds."),
+                type: "info"
             });
         };
+        /** Make the device re-send its settings and reload the snapshot shortly after. */
         self.refreshSettings = function () {
             post("refresh_settings");
             // Pull the fresh snapshot a few seconds after the reconnect
@@ -1330,9 +1426,9 @@ $(function () {
                 title: "Panda Breath",
                 text: gettext(
                     "Forcing a reconnect — sidebar will blip offline " +
-                        "briefly while a fresh snapshot is pulled.",
+                        "briefly while a fresh snapshot is pulled."
                 ),
-                type: "info",
+                type: "info"
             });
         };
 
@@ -1344,55 +1440,43 @@ $(function () {
         $(document).on("click", "#pandabreath_btn_scan_printers", function () {
             self.scanPrinters();
         });
-        $(document).on(
-            "click",
-            "#pandabreath_btn_refresh_settings",
-            function () {
-                self.refreshSettings();
-            },
-        );
+        $(document).on("click", "#pandabreath_btn_refresh_settings", function () {
+            self.refreshSettings();
+        });
         $(document).on("click", "#pandabreath_mqtt_prefill", function () {
             self.prefillMqttFromDevice();
         });
-        $(document).on(
-            "click",
-            "#pandabreath_btn_delete_frame_logs",
-            function () {
-                if (
-                    !window.confirm(
-                        gettext("Delete all persistent frame logs?"),
-                    )
-                ) {
-                    return;
-                }
-                $.ajax({
-                    url: "plugin/pandabreath/frame_logs",
-                    method: "DELETE",
-                })
-                    .done(function (data) {
-                        if (data && data.status) {
-                            self.applyFrameLogStatus(data.status);
-                        } else {
-                            self.refreshFrameLog();
-                        }
-                        new PNotify({
-                            title: "Panda Breath",
-                            text:
-                                gettext("Deleted ") +
-                                (data.deleted || 0) +
-                                gettext(" frame log file(s)."),
-                            type: "success",
-                        });
-                    })
-                    .fail(function (xhr) {
-                        new PNotify({
-                            title: "Panda Breath",
-                            text: xhr.responseText || gettext("Delete failed"),
-                            type: "error",
-                        });
+        $(document).on("click", "#pandabreath_btn_delete_frame_logs", function () {
+            if (!window.confirm(gettext("Delete all persistent frame logs?"))) {
+                return;
+            }
+            $.ajax({
+                url: "plugin/pandabreath/frame_logs",
+                method: "DELETE"
+            })
+                .done(function (data) {
+                    if (data && data.status) {
+                        self.applyFrameLogStatus(data.status);
+                    } else {
+                        self.refreshFrameLog();
+                    }
+                    new PNotify({
+                        title: "Panda Breath",
+                        text:
+                            gettext("Deleted ") +
+                            (data.deleted || 0) +
+                            gettext(" frame log file(s)."),
+                        type: "success"
                     });
-            },
-        );
+                })
+                .fail(function (xhr) {
+                    new PNotify({
+                        title: "Panda Breath",
+                        text: xhr.responseText || gettext("Delete failed"),
+                        type: "error"
+                    });
+                });
+        });
         // Mirror the frame-log file count into the Settings dialog's
         // summary span, same DOM-subscribe pattern as the firmware row.
         self.frameLogFiles.subscribe(function (files) {
@@ -1404,23 +1488,37 @@ $(function () {
                 el.textContent = files.length + gettext(" file(s)");
             }
         });
+        /**
+         * Switch the chamber mode.
+         *
+         * @param {string} mode - `auto`, `manual`, `dry` or `standby`.
+         */
         self.setMode = function (mode) {
-            post("set_mode", { mode: mode }, { autoRefresh: true });
+            post("set_mode", {mode: mode}, {autoRefresh: true});
         };
+        /**
+         * Switch the heater on or off.
+         *
+         * @param {boolean} on - Target power state.
+         */
         self.setHeater = function (on) {
-            post("set_heater", { on: !!on }, { autoRefresh: true });
+            post("set_heater", {on: !!on}, {autoRefresh: true});
         };
+        /** Engage the safety lock. */
         self.lock = function () {
             post("lock");
         };
+        /** Release the safety lock. */
         self.unlock = function () {
             post("unlock");
         };
 
         // ---- chart ----
-        // Re-renders the Flot chart from the current self.history(). Safe
-        // to call from anywhere: bails out if the tab is not in the DOM
-        // (other VMs may push state before the user opens it).
+        /**
+         * Re-renders the Flot chart from the current self.history(). Safe
+         * to call from anywhere: bails out if the tab is not in the DOM
+         * (other VMs may push state before the user opens it).
+         */
         self.renderChart = function () {
             var el = document.getElementById("pandabreath-chart");
             if (!el || !el.offsetWidth) return;
@@ -1451,7 +1549,7 @@ $(function () {
                             label: gettext("Chamber temperature"),
                             data: chamberSeries,
                             color: "#d9534f",
-                            lines: { show: true, lineWidth: 2 },
+                            lines: {show: true, lineWidth: 2}
                         },
                         {
                             label: gettext("Chamber target"),
@@ -1460,9 +1558,9 @@ $(function () {
                             lines: {
                                 show: true,
                                 lineWidth: 1,
-                                dashes: { show: true },
-                            },
-                        },
+                                dashes: {show: true}
+                            }
+                        }
                     ],
                     {
                         xaxis: {
@@ -1478,14 +1576,11 @@ $(function () {
                                 var now = Date.now();
                                 var spanMin = Math.max(
                                     1,
-                                    Math.ceil((axis.max - axis.min) / 60000),
+                                    Math.ceil((axis.max - axis.min) / 60000)
                                 );
                                 // Aim for ~6 labels; step up so wide windows
                                 // (up to the 30 min buffer) stay readable.
-                                var stepMin = Math.max(
-                                    1,
-                                    Math.ceil(spanMin / 6),
-                                );
+                                var stepMin = Math.max(1, Math.ceil(spanMin / 6));
                                 var ticks = [];
                                 for (var m = 0; m >= -spanMin; m -= stepMin) {
                                     var t = now + m * 60000;
@@ -1496,22 +1591,20 @@ $(function () {
                                 return ticks;
                             },
                             tickFormatter: function (val) {
-                                var minutes = Math.round(
-                                    (val - Date.now()) / 60000,
-                                );
+                                var minutes = Math.round((val - Date.now()) / 60000);
                                 return minutes + " " + gettext("min");
-                            },
+                            }
                         },
                         yaxis: {
                             min: 0,
                             // Append the temperature unit to each tick.
                             tickFormatter: function (val) {
                                 return val + " °C";
-                            },
+                            }
                         },
-                        grid: { borderWidth: 1, hoverable: true },
-                        legend: { position: "nw" },
-                    },
+                        grid: {borderWidth: 1, hoverable: true},
+                        legend: {position: "nw"}
+                    }
                 );
             } catch (e) {
                 // Flot may throw if the element is hidden or sized 0 —
@@ -1528,13 +1621,14 @@ $(function () {
             });
         });
 
+        /** Ask for confirmation, then trigger the emergency stop. */
         self.confirmEmergencyStop = function () {
             var message = gettext(
                 "Trigger Panda Breath emergency stop?\n\n" +
                     "This switches the device power off and engages " +
                     "the safety lock — even in observe-only mode. " +
                     "The Panda Breath firmware stops any running dry cycle " +
-                    "on its own.",
+                    "on its own."
             );
             if (!window.confirm(message)) return;
             post("emergency_stop");
@@ -1542,7 +1636,7 @@ $(function () {
                 title: "Panda Breath",
                 text: gettext("Emergency stop sent."),
                 type: "error",
-                hide: false,
+                hide: false
             });
         };
     }
@@ -1553,12 +1647,12 @@ $(function () {
             "loginStateViewModel",
             "settingsViewModel",
             "printerStateViewModel",
-            "temperatureViewModel",
+            "temperatureViewModel"
         ],
         elements: [
             "#tab_plugin_pandabreath",
             "#sidebar_plugin_pandabreath",
-            "#navbar_plugin_pandabreath",
+            "#navbar_plugin_pandabreath"
             // NB: #settings_plugin_pandabreath is intentionally NOT in
             // this list. Its template uses `custom_bindings: False`, so
             // OctoPrint binds it with the SettingsViewModel; adding it
@@ -1567,6 +1661,6 @@ $(function () {
             // few PandaBreath-specific bits in that template
             // (firmware-version row, Scan/Refresh buttons) are wired
             // via direct DOM access from this VM instead.
-        ],
+        ]
     });
 });
