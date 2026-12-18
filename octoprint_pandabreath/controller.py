@@ -744,14 +744,12 @@ class ChamberController:  # pylint: disable=too-many-instance-attributes
         last_rx = self._adapter.last_rx_timestamp()
         if last_rx == 0:
             return
-        if time.time() - last_rx > self._timeout:
-            if not self._locked:
-                self._log.warning(
-                    "ChamberController: no data for %.1fs — "
-                    "locking and shutting heater off",
-                    self._timeout,
-                )
-                self.lock(reason="timeout")
+        if time.time() - last_rx > self._timeout and not self._locked:
+            self._log.warning(
+                "ChamberController: no data for %.1fs — locking and shutting heater off",
+                self._timeout,
+            )
+            self.lock(reason="timeout")
 
     # ---- internals --------------------------------------------------
 

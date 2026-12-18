@@ -1197,7 +1197,7 @@ $(function () {
                 return;
             }
             // Same whitelist as the server: letters/digits/space/-/_, max 32.
-            if (!/^[\w \-]{1,32}$/.test(name)) {
+            if (!/^[\w -]{1,32}$/.test(name)) {
                 new PNotify({
                     title: "Panda Breath",
                     text: gettext(
