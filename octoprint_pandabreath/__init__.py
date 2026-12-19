@@ -1078,7 +1078,8 @@ class PandabreathPlugin(
                 "repo": "OctoPrint-PandaBreath",
                 "current": self._plugin_version,
                 # Pre-releases are offered only on the pre-release channel; its key must
-                # differ from the stable branch, or OctoPrint treats the channel as stable.
+                # differ from the stable branch, or OctoPrint treats the channel as
+                # stable.
                 "stable_branch": {
                     "name": "Stable",
                     "branch": "main",
