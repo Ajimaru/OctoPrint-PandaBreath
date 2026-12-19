@@ -190,6 +190,10 @@ class PandaProtocolAdapter:
     # ---- lifecycle --------------------------------------------------
 
     def start(self):
+        """Start the background thread for the configured connection mode.
+
+        Does nothing when the thread is already running.
+        """
         if self._thread and self._thread.is_alive():
             return
         self._stop_event.clear()
@@ -221,6 +225,9 @@ class PandaProtocolAdapter:
         self._close_active_socket()
 
     def stop(self):
+        """Stop the background thread, close the socket and mark the adapter
+        disconnected.
+        """
         self._stop_event.set()
         self._close_active_socket()
         if self._thread:
@@ -229,6 +236,7 @@ class PandaProtocolAdapter:
         self._set_connected(False)
 
     def is_connected(self):
+        """Return whether a Panda Breath connection is currently established."""
         return self._connected
 
     def last_rx_timestamp(self):
@@ -246,6 +254,7 @@ class PandaProtocolAdapter:
         return self._last_rx
 
     def is_observe_only(self):
+        """Return whether the adapter only observes traffic and never sends commands."""
         return self._observe_only
 
     def get_frame_history(self):

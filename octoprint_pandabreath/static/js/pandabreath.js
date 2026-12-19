@@ -503,6 +503,13 @@ $(function () {
          */
         var formatTs = function (ts) {
             var d = new Date(ts * 1000);
+            /**
+             * Left-pad a number with zeros.
+             *
+             * @param {number} n - Number to pad.
+             * @param {number} [w=2] - Minimum width.
+             * @returns {string} Zero-padded number.
+             */
             var pad = function (n, w) {
                 n = String(n);
                 while (n.length < (w || 2)) n = "0" + n;
@@ -595,6 +602,12 @@ $(function () {
             var h = Math.floor(s / 3600);
             var m = Math.floor((s % 3600) / 60);
             var sec = Math.floor(s % 60);
+            /**
+             * Pad a number below ten with a leading zero.
+             *
+             * @param {number} n - Number to pad.
+             * @returns {string} Two-digit number.
+             */
             var pad = function (n) {
                 return n < 10 ? "0" + n : "" + n;
             };
