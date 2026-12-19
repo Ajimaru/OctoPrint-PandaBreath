@@ -664,6 +664,9 @@
                                    style="margin-left: calc(-1em + 7px)">
                                     <span data-bind="text: latestFwVersion() + '{{ _(' available') }}'"></span>
                                 </a>
+                                <div class="text-warning"
+                                     data-bind="visible: incompatibleFwText(), text: incompatibleFwText()">
+                                </div>
                             </td>
                         </tr>
                         <tr>

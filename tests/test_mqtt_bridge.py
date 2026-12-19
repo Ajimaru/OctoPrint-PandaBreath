@@ -388,6 +388,8 @@ def test_control_sink_declines_before_device_known():
         ("", False),
         (None, False),
         ("garbage", False),
+        ("04.00.00.02", False),  # 04.x line dropped Home Assistant
+        ("V4.0.0", False),
     ],
 )
 def test_fw_supports_mqtt(raw, expected):
