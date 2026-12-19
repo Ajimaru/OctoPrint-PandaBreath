@@ -150,6 +150,11 @@ $(function () {
         self.latestFwVersion.subscribe(function () {
             self._updateSettingsFwBadge();
         });
+        // Version and URL arrive in one message but are set one after the
+        // other: refresh the badge for the URL too, or it keeps no link.
+        self.latestFwVersionUrl.subscribe(function () {
+            self._updateSettingsFwBadge();
+        });
 
         /**
          * Strip leading "V"/"v" for comparison so "1.0.3" == "V1.0.3".
@@ -171,7 +176,14 @@ $(function () {
             var latest = self.latestFwVersion();
             if (current && latest && _normFw(current) !== _normFw(latest)) {
                 badge.textContent = latest + gettext(" available");
-                badge.href = self.latestFwVersionUrl() || "#";
+                // Without a URL the badge is plain text: a "#" link would
+                // open OctoPrint itself in the new tab.
+                var url = self.latestFwVersionUrl();
+                if (url) {
+                    badge.href = url;
+                } else {
+                    badge.removeAttribute("href");
+                }
                 badge.style.display = "inline-block";
             } else {
                 badge.style.display = "none";
