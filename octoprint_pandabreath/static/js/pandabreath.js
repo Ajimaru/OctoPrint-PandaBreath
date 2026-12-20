@@ -136,6 +136,25 @@ $(function () {
         // Latest firmware version fetched from BTT docs by the backend at startup.
         self.latestFwVersion = ko.observable(null);
         self.latestFwVersionUrl = ko.observable(null);
+        // Newer firmware outside the supported line (BTT's 04.x), or null.
+        self.latestIncompatibleFwVersion = ko.observable(null);
+        /**
+         * Warning for a newer firmware the plugin cannot work with.
+         *
+         * @returns {string} Warning text, or "" if there is no such firmware.
+         */
+        self.incompatibleFwText = ko.pureComputed(function () {
+            var version = self.latestIncompatibleFwVersion();
+            if (!version) return "";
+            return _.sprintf(
+                gettext(
+                    "Firmware %(version)s is out but not compatible: it drops the " +
+                        "Web UI, Home Assistant and Klipper binding, so this plugin " +
+                        "cannot connect to it. Stay on the V1.x firmware."
+                ),
+                {version: version}
+            );
+        });
 
         // Firmware-reported extras (null = not yet observed).
         self.fwVersion = ko.observable(null);
@@ -148,6 +167,14 @@ $(function () {
             self._updateSettingsFwBadge();
         });
         self.latestFwVersion.subscribe(function () {
+            self._updateSettingsFwBadge();
+        });
+        // Version and URL arrive in one message but are set one after the
+        // other: refresh the badge for the URL too, or it keeps no link.
+        self.latestFwVersionUrl.subscribe(function () {
+            self._updateSettingsFwBadge();
+        });
+        self.incompatibleFwText.subscribe(function () {
             self._updateSettingsFwBadge();
         });
 
@@ -171,10 +198,22 @@ $(function () {
             var latest = self.latestFwVersion();
             if (current && latest && _normFw(current) !== _normFw(latest)) {
                 badge.textContent = latest + gettext(" available");
-                badge.href = self.latestFwVersionUrl() || "#";
+                // Without a URL the badge is plain text: a "#" link would
+                // open OctoPrint itself in the new tab.
+                var url = self.latestFwVersionUrl();
+                if (url) {
+                    badge.href = url;
+                } else {
+                    badge.removeAttribute("href");
+                }
                 badge.style.display = "inline-block";
             } else {
                 badge.style.display = "none";
+            }
+            var hint = document.getElementById("pandabreath_fw_incompatible_hint");
+            if (hint) {
+                hint.textContent = self.incompatibleFwText();
+                hint.style.display = hint.textContent ? "block" : "none";
             }
         };
         self.dryTarget = ko.observable(null);
@@ -721,6 +760,10 @@ $(function () {
                 self.latestFwVersion(state.latest_fw_version);
             if ("latest_fw_url" in state && state.latest_fw_url)
                 self.latestFwVersionUrl(state.latest_fw_url);
+            if ("latest_incompatible_fw_version" in state)
+                self.latestIncompatibleFwVersion(
+                    state.latest_incompatible_fw_version || null
+                );
             if ("dry_target" in state) {
                 self.dryTarget(state.dry_target);
                 if (
@@ -1023,6 +1066,9 @@ $(function () {
                 if (message.latest_fw_version)
                     self.latestFwVersion(message.latest_fw_version);
                 if (message.latest_fw_url) self.latestFwVersionUrl(message.latest_fw_url);
+                self.latestIncompatibleFwVersion(
+                    message.latest_incompatible_fw_version || null
+                );
             } else if (message.kind === "frame") {
                 if (!self.debugPanelEnabled()) return;
                 var entry = withDisplay({

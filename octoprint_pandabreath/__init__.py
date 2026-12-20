@@ -121,6 +121,47 @@ def _parse_fw_version(raw):
         return None
 
 
+# BTT's 04.x firmware line (first: 04.00.00.02, set up through the BIQU Hub
+# app) drops the Web UI WebSocket, Home Assistant and Klipper printer binding,
+# all of which this plugin relies on.
+INCOMPATIBLE_FW_MAJOR = 4
+FW_HISTORY_URL = (
+    "https://github.com/bigtreetech/docs/blob/master/docs/"
+    "Panda_Breath.md#firmware-history"
+)
+
+
+def fw_is_compatible(raw):
+    """Return whether a firmware version belongs to a line the plugin supports."""
+    parsed = _parse_fw_version(raw)
+    return parsed is not None and parsed[0] < INCOMPATIBLE_FW_MAJOR
+
+
+def parse_fw_history(text):
+    """
+    Find the newest firmware versions in BTT's Panda Breath docs.
+
+    Entries under "## Firmware History" are newest first and read either
+    "V1.0.5" or "04.00.00.02".
+
+    Returns:
+        ``(latest_compatible, newer_incompatible)``: the newest version the
+        plugin supports, and the newest incompatible version listed above it,
+        each None if there is none.
+    """
+    _, sep, rest = text.partition("## Firmware History")
+    if not sep:
+        return None, None
+    section = re.split(r"\n## ", rest, maxsplit=1)[0]
+    newer_incompatible = None
+    for version in re.findall(r"^### \[([Vv]?\d+(?:\.\d+)+)\]", section, re.M):
+        if fw_is_compatible(version):
+            return version, newer_incompatible
+        if newer_incompatible is None:
+            newer_incompatible = version
+    return None, newer_incompatible
+
+
 def fw_supports_mqtt(raw):
     """
     True if the firmware string is known and >= MQTT_MIN_FW.
@@ -131,6 +172,9 @@ def fw_supports_mqtt(raw):
     """
     parsed = _parse_fw_version(raw)
     if parsed is None:
+        return False
+    # The 04.x line dropped Home Assistant support altogether.
+    if parsed[0] >= INCOMPATIBLE_FW_MAJOR:
         return False
     # Pad to 3 components for a clean tuple compare.
     parsed = parsed + (0,) * (3 - len(parsed))
@@ -222,6 +266,8 @@ class PandabreathPlugin(
         self._frame_push_last = 0.0
         self._latest_fw_version = None  # e.g. "V1.0.4"
         self._latest_fw_url = None  # link to firmware docs on GitHub
+        # Newer firmware the plugin cannot work with (04.x line), if any
+        self._latest_incompatible_fw_version = None
 
     # ---- SettingsPlugin ---------------------------------------------
 
@@ -371,33 +417,33 @@ class PandabreathPlugin(
                 exc,
             )
             return
-        # First match after "## Firmware History" wins — newest entry.
-        match = re.search(
-            r"## Firmware History.*?### \[(V[\d.]+)\]\((https://[^\)]+)\)",
-            text,
-            re.DOTALL,
-        )
-        if match:
-            self._latest_fw_version = match.group(1)
-            self._latest_fw_url = (
-                "https://github.com/bigtreetech/docs/blob/master/docs/"
-                "Panda_Breath.md#firmware-history"
-            )
-            self._logger.info(
-                "PandaBreath: latest firmware is %s (%s)",
-                self._latest_fw_version,
-                self._latest_fw_url,
-            )
-            # Push the now-known latest version to any connected frontend.
-            self._send_plugin_message(
-                {
-                    "kind": "latest_fw",
-                    "latest_fw_version": self._latest_fw_version,
-                    "latest_fw_url": self._latest_fw_url,
-                }
-            )
-        else:
+        latest, incompatible = parse_fw_history(text)
+        if latest is None and incompatible is None:
             self._logger.warning("PandaBreath: could not parse latest firmware from docs")
+            return
+        self._latest_fw_version = latest
+        self._latest_fw_url = FW_HISTORY_URL
+        self._latest_incompatible_fw_version = incompatible
+        self._logger.info(
+            "PandaBreath: latest firmware is %s (%s)",
+            latest,
+            FW_HISTORY_URL,
+        )
+        if incompatible:
+            self._logger.info(
+                "PandaBreath: newer firmware %s is not compatible with this plugin "
+                "(no Web UI, Home Assistant or Klipper binding)",
+                incompatible,
+            )
+        # Push the now-known versions to any connected frontend.
+        self._send_plugin_message(
+            {
+                "kind": "latest_fw",
+                "latest_fw_version": latest,
+                "latest_fw_url": FW_HISTORY_URL,
+                "latest_incompatible_fw_version": incompatible,
+            }
+        )
 
     def on_shutdown(self):
         """Tear down the watchdog and protocol stack on OctoPrint shutdown."""
@@ -540,6 +586,7 @@ class PandabreathPlugin(
         snapshot["available"] = True
         snapshot["latest_fw_version"] = self._latest_fw_version
         snapshot["latest_fw_url"] = self._latest_fw_url
+        snapshot["latest_incompatible_fw_version"] = self._latest_incompatible_fw_version
         self._decorate_mqtt_status(snapshot)
         # Always attach the full history on REST GET so the tab can
         # populate the chart on first paint. Push messages send only the
