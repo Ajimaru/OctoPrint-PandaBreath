@@ -2,11 +2,14 @@
 
 # Configuration
 
-All settings live under **Settings → PandaBreath** in OctoPrint. This page
+All settings live under **Settings → Panda Breath** in OctoPrint. This page
 documents every setting, its default, and what it does. Safety-related
 settings are cross-referenced to the [Safety](Safety.md) page.
 
-<img src="../assets/img/settings.png" width="640" alt="PandaBreath settings dialog">
+The options are on the **Settings** tab. The **Info** tab links to this wiki
+and credits the projects the device protocol is based on.
+
+<img src="../assets/img/settings.png" width="640" alt="Panda Breath settings dialog">
 
 ## Connection
 
@@ -93,7 +96,7 @@ dedicated [MQTT](MQTT.md) page.
 
 ## G-code integration (M141 / M191)
 
-When `gcode_integration` is enabled, PandaBreath intercepts chamber
+When `gcode_integration` is enabled, the plugin intercepts chamber
 temperature commands from the G-code stream and re-targets the Panda Breath
 chamber instead of forwarding them to the printer firmware (which usually
 cannot handle them):

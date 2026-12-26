@@ -1,14 +1,14 @@
 # Safety
 
 The chamber heater controlled by this plugin can reach temperatures that
-soften or ignite materials and can burn skin. PandaBreath layers several
+soften or ignite materials and can burn skin. The plugin layers several
 independent safety mechanisms so that a single failure — a stale connection,
 an unreachable printer, an over-temperature reading — does not leave the
 chamber heating unattended. This page documents each mechanism, how it
 behaves, and how to recover from it.
 
 > [!WARNING]
-> **The plugin is an assistant, not a replacement for the device.** The Panda Breath firmware enforces its own limits. PandaBreath mirrors
+> **The plugin is an assistant, not a replacement for the device.** The Panda Breath firmware enforces its own limits. The plugin mirrors
 > those limits and adds OctoPrint-side guards, but you remain responsible
 > for safe operation, adequate ventilation, and not leaving prints
 > unattended.
@@ -153,7 +153,7 @@ data flow means the condition has resolved on its own.
 
 ## Permissions
 
-PandaBreath registers three OctoPrint permissions so administrators can scope
+The plugin registers three OctoPrint permissions so administrators can scope
 who may do what:
 
 | Permission                  | Allows                                  |
