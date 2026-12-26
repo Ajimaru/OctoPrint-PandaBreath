@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OctoPrint-PandaBreath 0.3.1\n"
 "Report-Msgid-Bugs-To: i18n@octoprint.org\n"
-"POT-Creation-Date: 2026-12-26 15:55+0100\n"
+"POT-Creation-Date: 2026-12-26 17:19+0100\n"
 "PO-Revision-Date: 2026-06-03 20:12+0200\n"
 "Last-Translator: Ajimaru\n"
 "Language: de\n"
@@ -19,27 +19,27 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: octoprint_pandabreath/__init__.py:527
+#: octoprint_pandabreath/__init__.py:540
 msgid "View chamber status"
 msgstr "Kammerstatus anzeigen"
 
-#: octoprint_pandabreath/__init__.py:528
+#: octoprint_pandabreath/__init__.py:541
 msgid "Allows reading Panda Breath chamber state."
 msgstr "Erlaubt das Lesen des Panda-Breath-Kammerzustands."
 
-#: octoprint_pandabreath/__init__.py:535
+#: octoprint_pandabreath/__init__.py:548
 msgid "Control chamber heater"
 msgstr "Kammerheizung steuern"
 
-#: octoprint_pandabreath/__init__.py:536
+#: octoprint_pandabreath/__init__.py:549
 msgid "Allows changing target, mode and heater state."
 msgstr "Ermöglicht das Ändern von Ziel, Modus und Heizzustand."
 
-#: octoprint_pandabreath/__init__.py:543
+#: octoprint_pandabreath/__init__.py:556
 msgid "Administer chamber lock"
 msgstr "Kammerverriegelung verwalten"
 
-#: octoprint_pandabreath/__init__.py:544
+#: octoprint_pandabreath/__init__.py:557
 msgid "Allows locking/unlocking the safety interlock."
 msgstr "Ermöglicht das Ver-/Entriegeln der Sicherheitsverriegelung."
 
@@ -242,7 +242,7 @@ msgstr "Kammer-Zieltemperatur"
 msgid "min"
 msgstr "Min"
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1686
+#: octoprint_pandabreath/static/js/pandabreath.js:1692
 msgid ""
 "Trigger Panda Breath emergency stop?\n"
 "\n"
@@ -256,7 +256,7 @@ msgstr ""
 "Sicherheitsverriegelung — auch im Nur-Beobachten-Modus. Die Panda-Breath-"
 "Firmware stoppt einen laufenden Trocknungszyklus von selbst."
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1697
+#: octoprint_pandabreath/static/js/pandabreath.js:1703
 msgid "Emergency stop sent."
 msgstr "Notausschalter ausgelöst."
 
