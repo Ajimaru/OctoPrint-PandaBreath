@@ -1,6 +1,6 @@
 # Development Guide
 
-How PandaBreath is built, how it talks to the device, and the API the frontend uses.
+How the Panda Breath plugin is built, how it talks to the device, and the API the frontend uses.
 Function-level documentation generated from the docstrings and JSDoc comments is on the
 [Code Reference][code-reference] page.
 
@@ -55,7 +55,7 @@ CI runs the tests on OctoPrint 1.x and 2.x with every supported Python version (
 
 ```mermaid
 flowchart TB
-    subgraph plugin["PandaBreath plugin"]
+    subgraph plugin["Panda Breath plugin"]
         api["SimpleAPI<br/>GET snapshot · POST commands"]
         hooks["Hooks<br/>gcode.queuing · print.starting"]
         ctrl["ChamberController<br/>limits · locks · snapshot"]

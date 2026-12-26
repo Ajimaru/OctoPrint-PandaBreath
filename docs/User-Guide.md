@@ -2,7 +2,7 @@
 
 # User Guide
 
-PandaBreath controls the BIQU **Panda Breath** chamber heater and air filter from OctoPrint:
+The plugin controls the BIQU **Panda Breath** chamber heater and air filter from OctoPrint:
 target temperature, mode (auto, manual, dry) and power, filament drying with presets and a
 countdown, and several independent safety guards. Settings are described on the
 [Configuration](Configuration.md) page, the safety mechanisms on the [Safety](Safety.md) page.
@@ -16,7 +16,7 @@ The interface follows OctoPrint's language setting; English and German are inclu
 ```mermaid
 flowchart LR
     subgraph OctoPrint
-        plugin["PandaBreath plugin<br/>controller · watchdog · locks"]
+        plugin["Panda Breath plugin<br/>controller · watchdog · locks"]
         gcode["G-code stream<br/>M141 / M191"]
         events["Print events<br/>start · done · failed"]
     end
@@ -43,7 +43,7 @@ flowchart LR
 
 ## Installation and first setup
 
-This page walks through installing PandaBreath and bringing it up safely for
+This page walks through installing the plugin and bringing it up safely for
 the first time. The core principle: **validate in observe-only mode before
 you ever let the plugin write to the device.**
 
@@ -72,7 +72,7 @@ before any write command can reach the heater.
 
 #### 1. Enter the connection details
 
-Open **Settings → PandaBreath** and set:
+Open **Settings → Panda Breath** and set:
 
 - **Transport**: `client` (unless you run a Bambu-emulation setup).
 - **Client host**: the Panda Breath device IP or hostname.
