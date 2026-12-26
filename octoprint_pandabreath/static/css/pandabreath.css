@@ -196,3 +196,22 @@
 #navbar_plugin_pandabreath .pandabreath-estop-btn i {
     margin-right: 4px;
 }
+
+/* Subtab buttons — Bootstrap's near-white hover box and the theme's link color
+ * made the labels unreadable on dark themes. Tint whatever background is there
+ * instead, and keep the label of the active button white. Themes that style
+ * the pills themselves have more specific rules and still win. */
+.pandabreath-tab .pandabreath-subnav > li:not(.active) > a:hover {
+    background-color: rgba(128, 128, 128, 0.25);
+}
+.pandabreath-tab .pandabreath-subnav > .active > a,
+.pandabreath-tab .pandabreath-subnav > .active > a:hover,
+.pandabreath-tab .pandabreath-subnav > .active > a:focus {
+    color: #fff;
+}
+
+/* Chart legend — it has no background of its own, so follow the text color of
+ * the page. !important because Flot sets a fixed dark gray inline. */
+.pandabreath-tab #pandabreath-chart .legend > table {
+    color: inherit !important;
+}

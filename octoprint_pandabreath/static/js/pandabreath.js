@@ -1663,7 +1663,13 @@ $(function () {
                             }
                         },
                         grid: {borderWidth: 1, hoverable: true},
-                        legend: {position: "nw"}
+                        // Like OctoPrint's own temperature graph: Flot's default
+                        // white box hides the light legend text of dark themes.
+                        legend: {
+                            position: "sw",
+                            noColumns: 2,
+                            backgroundOpacity: 0
+                        }
                     }
                 );
             } catch (e) {
