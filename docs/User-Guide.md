@@ -273,9 +273,10 @@ table.
 
 ### Firmware version checks
 
-- **`could not fetch latest firmware info`** / **`could not parse latest
-  firmware from docs`**: the plugin could not reach or parse the upstream
-  firmware docs to determine the latest version. This is non-fatal — it only
+- **`could not fetch latest firmware info`** / **`no firmware versions found`**:
+  at startup the plugin reads the released versions from the
+  [firmware folder of BIGTREETECH](https://github.com/bigtreetech/Panda_Breath/tree/master/Firmware)
+  on GitHub, and that failed or listed no version. This is non-fatal — it only
   affects the "update available" hint, not control.
 
 ### Frame logging for deep debugging

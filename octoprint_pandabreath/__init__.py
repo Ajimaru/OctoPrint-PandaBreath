@@ -11,6 +11,7 @@
 # repository root (BIQU-Panda-Breath-Mod-LICENSE, chamber_control-LICENSE).
 """OctoPrint plugin: direct control of the BIQU Panda Breath chamber heater."""
 
+import json
 import logging
 import os
 import re
@@ -125,9 +126,12 @@ def _parse_fw_version(raw):
 # app) drops the Web UI WebSocket, Home Assistant and Klipper printer binding,
 # all of which this plugin relies on.
 INCOMPATIBLE_FW_MAJOR = 4
+# One folder per released firmware. Read from here instead of the documentation,
+# which BTT moved to another wiki in December 2026.
+FW_FOLDERS_URL = "https://api.github.com/repos/bigtreetech/Panda_Breath/contents/Firmware"
+# Release notes, linked from the "available" badge.
 FW_HISTORY_URL = (
-    "https://github.com/bigtreetech/docs/blob/master/docs/"
-    "Panda_Breath.md#firmware-history"
+    "https://neo.bttwiki.com/en/docs/panda-series/module/panda-breath/#firmware-history"
 )
 
 
@@ -137,29 +141,40 @@ def fw_is_compatible(raw):
     return parsed is not None and parsed[0] < INCOMPATIBLE_FW_MAJOR
 
 
-def parse_fw_history(text):
+def parse_fw_folders(entries):
     """
-    Find the newest firmware versions in BTT's Panda Breath docs.
+    Find the newest firmware versions in BTT's firmware folder listing.
 
-    Entries under "## Firmware History" are newest first and read either
-    "V1.0.5" or "04.00.00.02".
+    Args:
+        entries: Decoded GitHub contents listing. Every released firmware has a
+            folder named after its version, e.g. "1.0.5" or "04.00.00.02";
+            anything else in there is ignored.
 
     Returns:
-        ``(latest_compatible, newer_incompatible)``: the newest version the
-        plugin supports, and the newest incompatible version listed above it,
-        each None if there is none.
+        ``(latest_compatible, latest_incompatible)``: the newest version the
+        plugin supports, written like the device reports it ("V1.0.5"), and the
+        newest version it does not support, each None if there is none.
     """
-    _, sep, rest = text.partition("## Firmware History")
-    if not sep:
+    if not isinstance(entries, list):
         return None, None
-    section = re.split(r"\n## ", rest, maxsplit=1)[0]
-    newer_incompatible = None
-    for version in re.findall(r"^### \[([Vv]?\d+(?:\.\d+)+)\]", section, re.M):
+    compatible = []
+    incompatible = []
+    for entry in entries:
+        if not isinstance(entry, dict) or entry.get("type") != "dir":
+            continue
+        match = re.fullmatch(r"[Vv]?(\d+(?:\.\d+)+)", str(entry.get("name", "")))
+        if not match:
+            continue
+        version = match.group(1)
+        key = tuple(int(part) for part in version.split("."))
         if fw_is_compatible(version):
-            return version, newer_incompatible
-        if newer_incompatible is None:
-            newer_incompatible = version
-    return None, newer_incompatible
+            compatible.append((key, "V" + version))
+        else:
+            incompatible.append((key, version))
+    return (
+        max(compatible)[1] if compatible else None,
+        max(incompatible)[1] if incompatible else None,
+    )
 
 
 def fw_supports_mqtt(raw):
@@ -265,7 +280,7 @@ class PandabreathPlugin(
         self._frame_push_lock = threading.Lock()
         self._frame_push_last = 0.0
         self._latest_fw_version = None  # e.g. "V1.0.4"
-        self._latest_fw_url = None  # link to firmware docs on GitHub
+        self._latest_fw_url = None  # link to the release notes
         # Newer firmware the plugin cannot work with (04.x line), if any
         self._latest_incompatible_fw_version = None
 
@@ -400,26 +415,24 @@ class PandabreathPlugin(
         threading.Thread(target=self._fetch_latest_fw, daemon=True).start()
 
     def _fetch_latest_fw(self):
-        """Fetch the latest firmware version from BTT docs."""
-        url = (
-            "https://raw.githubusercontent.com/bigtreetech/docs/master"
-            "/docs/Panda_Breath.md"
-        )
+        """Fetch the latest firmware versions from BTT's firmware folder."""
         try:
-            # nosec B310: url is a fixed https:// literal above, not
+            # nosec B310: FW_FOLDERS_URL is a fixed https:// literal, not
             # user-controlled, so no file:/custom-scheme risk applies.
             # nosemgrep
-            with urlopen(url, timeout=10) as resp:  # nosec B310
-                text = resp.read().decode("utf-8")
-        except (URLError, OSError) as exc:
+            with urlopen(FW_FOLDERS_URL, timeout=10) as resp:  # nosec B310
+                entries = json.loads(resp.read().decode("utf-8"))
+        except (URLError, OSError, ValueError) as exc:
             self._logger.warning(
                 "PandaBreath: could not fetch latest firmware info: %s",
                 exc,
             )
             return
-        latest, incompatible = parse_fw_history(text)
+        latest, incompatible = parse_fw_folders(entries)
         if latest is None and incompatible is None:
-            self._logger.warning("PandaBreath: could not parse latest firmware from docs")
+            self._logger.warning(
+                "PandaBreath: no firmware versions found in %s", FW_FOLDERS_URL
+            )
             return
         self._latest_fw_version = latest
         self._latest_fw_url = FW_HISTORY_URL
