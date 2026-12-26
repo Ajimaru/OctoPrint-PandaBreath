@@ -52,7 +52,8 @@
                 <div class="controls">
                     <select data-bind="value: settings.plugins.pandabreath.transport">
                         <option value="client">
-                            {{ _("Client (OctoPrint connects to ws://<panda>/ws)") }}
+                            {#- _() returns safe markup, only forceescape keeps "<panda>" from being a tag. #}
+                            {{ _("Client (OctoPrint connects to ws://<panda>/ws)") | forceescape }}
                         </option>
                         <option value="server">{{ _("Server (Bambu-emulation; Panda Breath connects to us)") }}</option>
                     </select>

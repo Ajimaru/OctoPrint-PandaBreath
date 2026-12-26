@@ -2,6 +2,9 @@
 
 from pathlib import Path
 
+from jinja2 import Environment
+from markupsafe import Markup
+
 import octoprint_pandabreath as plugin_module
 
 PACKAGE_DIR = Path(plugin_module.__file__).parent
@@ -39,3 +42,15 @@ def test_settings_sections_have_a_thin_line():
     assert html.count("<hr") == 1
     assert f'<h5 class="{section}"' in html
     assert f".{section}" in styles
+
+
+def test_the_client_mode_shows_its_address_placeholder():
+    html = TEMPLATE.read_text(encoding="utf-8")
+    start = html.index('<option value="client">')
+    option = html[start : html.index("</option>", start)]
+
+    # OctoPrint's gettext marks its result as safe, unlike a plain string.
+    env = Environment(autoescape=True)
+    shown = env.from_string(option).render(_=Markup)
+    assert "ws://&lt;panda&gt;/ws" in shown
+    assert "<panda>" not in shown
