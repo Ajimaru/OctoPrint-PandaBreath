@@ -15,7 +15,7 @@
 </h2>
 <hr>
 <form class="form-horizontal">
-    <h4>{{ _("Safety") }}</h4>
+    <h5 class="pandabreath_section">{{ _("Safety") }}</h5>
     <div class="control-group">
         <div class="controls">
             <label class="checkbox">
@@ -35,8 +35,7 @@
             </label>
         </div>
     </div>
-    <hr>
-    <h4>{{ _("Transport") }}</h4>
+    <h5 class="pandabreath_section">{{ _("Transport") }}</h5>
     <div class="control-group">
         <label class="control-label">{{ _("Mode") }}</label>
         <div class="controls">
@@ -92,8 +91,7 @@
             </button>
         </div>
     </div>
-    <hr>
-    <h4>{{ _("TLS") }}</h4>
+    <h5 class="pandabreath_section">{{ _("TLS") }}</h5>
     <div class="control-group">
         <div class="controls">
             <label class="checkbox">
@@ -138,7 +136,7 @@
         </div>
     </div>
     <div data-bind="visible: settings.plugins.pandabreath.transport() === 'server'">
-        <h4>{{ _("Pairing (server mode)") }}</h4>
+        <h5 class="pandabreath_section">{{ _("Pairing (server mode)") }}</h5>
         <p class="help-block">{{ _("Bambu-emulation setups (server mode) need these credentials so the Panda Breath accepts the bind frame. Leave them empty for any other use.") }}</p>
         <div class="control-group">
             <label class="control-label">{{ _("Host IP") }}{{ help(_("IP of this OctoPrint host, echoed back to the Panda Breath in the bind frame.")) }}</label>
@@ -165,8 +163,7 @@
             </div>
         </div>
     </div>
-    <hr>
-    <h4>{{ _("Limits") }}</h4>
+    <h5 class="pandabreath_section">{{ _("Limits") }}</h5>
     <div class="control-group">
         <label class="control-label">{{ _("Max temperature") }} (°C)</label>
         <div class="controls">
@@ -186,8 +183,7 @@
                    data-bind="value: settings.plugins.pandabreath.timeout_seconds">
         </div>
     </div>
-    <hr>
-    <h4>{{ _("Print integration") }}</h4>
+    <h5 class="pandabreath_section">{{ _("Print integration") }}</h5>
     <div class="control-group">
         <div class="controls">
             <label class="checkbox">
@@ -218,8 +214,7 @@
                    data-bind="value: settings.plugins.pandabreath.print_start_target">
         </div>
     </div>
-    <hr>
-    <h4>{{ _("MQTT control (firmware V1.0.4+)") }}</h4>
+    <h5 class="pandabreath_section">{{ _("MQTT control (firmware V1.0.4+)") }}</h5>
     <div class="control-group">
         <div class="controls">
             <label class="checkbox">
@@ -307,8 +302,7 @@
             </div>
         </div>
     </div>
-    <hr>
-    <h4>{{ _("Debug") }}</h4>
+    <h5 class="pandabreath_section">{{ _("Debug") }}</h5>
     <div class="control-group">
         <div class="controls">
             <label class="checkbox">
