@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: i18n@octoprint.org\n"
-"POT-Creation-Date: 2026-12-19 16:50+0100\n"
+"POT-Creation-Date: 2026-12-26 15:55+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,27 +17,27 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: octoprint_pandabreath/__init__.py:523
+#: octoprint_pandabreath/__init__.py:527
 msgid "View chamber status"
 msgstr ""
 
-#: octoprint_pandabreath/__init__.py:524
+#: octoprint_pandabreath/__init__.py:528
 msgid "Allows reading Panda Breath chamber state."
 msgstr ""
 
-#: octoprint_pandabreath/__init__.py:531
+#: octoprint_pandabreath/__init__.py:535
 msgid "Control chamber heater"
 msgstr ""
 
-#: octoprint_pandabreath/__init__.py:532
+#: octoprint_pandabreath/__init__.py:536
 msgid "Allows changing target, mode and heater state."
 msgstr ""
 
-#: octoprint_pandabreath/__init__.py:539
+#: octoprint_pandabreath/__init__.py:543
 msgid "Administer chamber lock"
 msgstr ""
 
-#: octoprint_pandabreath/__init__.py:540
+#: octoprint_pandabreath/__init__.py:544
 msgid "Allows locking/unlocking the safety interlock."
 msgstr ""
 
@@ -50,7 +50,7 @@ msgid ""
 msgstr ""
 
 #: octoprint_pandabreath/static/js/pandabreath.js:166
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:381
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:355
 msgid "not reported"
 msgstr ""
 
@@ -92,7 +92,7 @@ msgid "off"
 msgstr ""
 
 #: octoprint_pandabreath/static/js/pandabreath.js:397
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:68
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:91
 #: octoprint_pandabreath/templates/pandabreath_sidebar.jinja2:28
 msgid "not bound"
 msgstr ""
@@ -213,7 +213,7 @@ msgid "Delete failed"
 msgstr ""
 
 #: octoprint_pandabreath/static/js/pandabreath.js:1546
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:400
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:371
 msgid "no log files"
 msgstr ""
 
@@ -257,354 +257,406 @@ msgstr ""
 msgid "E-STOP"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:2
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:14
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:657
+msgid "Version"
+msgstr ""
+
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:21
+msgid "Settings"
+msgstr ""
+
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:24
+msgid "Info"
+msgstr ""
+
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:29
 #: octoprint_pandabreath/templates/pandabreath_tab.jinja2:17
 #: octoprint_pandabreath/templates/pandabreath_tab.jinja2:66
 msgid "Safety"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:8
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:35
 msgid "Observe-only mode"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:11
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:37
 msgid ""
 "Recommended until validated on your hardware. The plugin still connects, "
 "binds and reads status, but blocks write commands over WebSocket, HTTP "
 "API and MQTT."
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:20
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:45
 msgid "Show emergency-stop button in navbar"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:23
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:45
 msgid ""
 "Triggers a confirmation dialog, then forces target=0, heater OFF and "
 "safety lock — even in observe-only mode."
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:28
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:49
 msgid "Transport"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:30
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:51
 #: octoprint_pandabreath/templates/pandabreath_sidebar.jinja2:15
 #: octoprint_pandabreath/templates/pandabreath_tab.jinja2:48
 #: octoprint_pandabreath/templates/pandabreath_tab.jinja2:124
 msgid "Mode"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:34
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:56
 msgid "Client (OctoPrint connects to ws://<panda>/ws)"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:36
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:58
 msgid "Server (Bambu-emulation; Panda Breath connects to us)"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:42
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:64
 msgid "Bind host"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:49
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:72
 msgid "Bind port"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:57
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:80
 msgid "Panda Breath IP / host"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:65
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:88
 msgid "Bound printer"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:70
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:88
 msgid ""
 "The printer the Panda Breath is currently bound to (read from its last "
 "status snapshot)."
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:75
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:95
 msgid "Pairing actions"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:79
-msgid "Scan for printers"
-msgstr ""
-
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:83
-msgid "Refresh from device"
-msgstr ""
-
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:86
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:95
 msgid ""
 "Scan starts a new LAN discovery (2-3 min; see Scan badge in Diagnostics)."
 " Refresh reconnects the WebSocket and may briefly show offline in the "
 "sidebar."
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:91
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:99
+msgid "Scan for printers"
+msgstr ""
+
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:105
+msgid "Refresh from device"
+msgstr ""
+
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:109
 msgid "TLS"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:97
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:115
 msgid "Enable TLS (wss://) for the WebSocket transport"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:100
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:115
 msgid ""
 "Real Panda Breath firmware does not require TLS on its /ws endpoint. Only"
 " enable this if your network policy or a custom firmware needs it."
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:106
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:121
 msgid "CA file"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:114
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:129
 msgid "Client cert file"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:122
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:137
 msgid "Client key file"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:134
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:149
 msgid "Skip certificate verification (debug only)"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:139
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:154
 msgid "Pairing (server mode)"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:143
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:155
 msgid ""
 "Bambu-emulation setups (server mode) need these credentials so the Panda "
 "Breath accepts the bind frame. Leave them empty for any other use."
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:148
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:157
 msgid "Host IP"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:151
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:162
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:170
-msgid "leave empty to skip"
-msgstr ""
-
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:154
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:157
 msgid ""
 "IP of this OctoPrint host, echoed back to the Panda Breath in the bind "
 "frame."
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:159
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:160
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:168
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:176
+msgid "leave empty to skip"
+msgstr ""
+
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:165
 msgid "Serial number"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:167
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:173
 msgid "Access code"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:176
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:181
 msgid "Limits"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:178
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:183
 msgid "Max temperature"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:185
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:190
 msgid ""
 "Safety ceiling for all temperature setpoints (1–120 °C). Limits the "
 "device max of 60 °C to prevent accidental overheating."
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:189
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:194
 msgid "Timeout"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:197
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:194
+msgid ""
+"The plugin goes into the safety lock when nothing arrives from the Panda "
+"Breath for this long."
+msgstr ""
+
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:201
 msgid "Print integration"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:203
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:207
 msgid "Control chamber from M141/M191 in G-code"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:206
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:207
 msgid ""
 "When your slicer or G-code sets a chamber temperature with M141/M191, "
 "apply it to the Panda Breath. The command is not forwarded to the printer"
 " (most firmware rejects it)."
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:211
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:212
 msgid "Heat chamber when print starts"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:214
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:212
 msgid ""
 "When a print starts, switch the Panda Breath to auto mode and heat to the"
 " print-start target below."
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:219
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:217
 msgid "Cool down when print ends"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:222
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:217
 msgid ""
 "When a print finishes, is cancelled or fails, set the chamber target to 0"
 " °C and switch the heater off."
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:228
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:223
 msgid "Print-start target"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:235
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:223
 msgid "Chamber target when a print starts (0–60 °C)."
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:239
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:232
 msgid "MQTT control (firmware V1.0.4+)"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:246
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:239
 msgid "Enable MQTT control bridge"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:249
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:239
 msgid ""
-"MQTT control + status via your broker. WebSocket remains for "
-"safety/setup. Requires firmware V1.0.4+. Bind the Panda to the same "
-"broker in its \"Bind a Broker\" menu."
+"Control and status via your MQTT broker. The WebSocket connection stays "
+"in use for safety and setup."
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:259
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:241
+msgid ""
+"Requires firmware V1.0.4+. Bind the Panda to the same broker in its "
+"\"Bind a Broker\" menu."
+msgstr ""
+
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:250
 msgid ""
 "The connected device does not report firmware V1.0.4+ (or has not "
 "connected yet). MQTT stays disabled until it does."
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:265
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:256
 msgid "Broker host"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:273
-msgid "Use device broker"
-msgstr ""
-
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:275
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:256
 msgid ""
 "The broker the plugin connects to. If the Panda is already bound to a "
 "broker, \"Use device broker\" fills host/port/user from what the device "
 "reports (you still enter the password)."
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:280
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:264
+msgid "Use device broker"
+msgstr ""
+
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:268
 msgid "Broker port"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:290
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:278
 msgid "Username"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:297
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:285
 msgid "Password"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:304
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:292
 #: octoprint_pandabreath/templates/pandabreath_tab.jinja2:704
 msgid "Base topic"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:310
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:292
+msgid ""
+"Where the plugin publishes: the status goes to &lt;base&gt;/state, "
+"commands are read from &lt;base&gt;/command."
+msgstr ""
+
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:298
 msgid "Append OctoPrint instance name (Appearance → Title)"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:317
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:305
 msgid "Active topic:"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:322
-msgid ""
-"Plugin-owned topic namespace: status is published to <base>/state, "
-"inbound commands are read from <base>/command."
-msgstr ""
-
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:331
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:315
 msgid "Accept inbound commands over MQTT"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:334
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:315
 msgid ""
-"When off, the bridge is telemetry-only (publishes status, ignores "
-"commands on <base>/command). Emergency stop is never accepted over MQTT "
-"regardless of this setting."
+"When off, the plugin only publishes the status and ignores commands on "
+"&lt;base&gt;/command. Emergency stop is never accepted over MQTT, "
+"whatever is set here."
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:340
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:320
 #: octoprint_pandabreath/templates/pandabreath_tab.jinja2:23
 msgid "Debug"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:346
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:326
 msgid "Show debug panel in plugin tab"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:349
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:326
 msgid ""
 "Enable only when troubleshooting protocol issues — broadcasts are rate-"
 "limited but still add noise to the plugin-message channel."
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:359
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:336
 msgid "Persist WS frames to disk"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:362
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:336
 msgid ""
 "Requires the debug panel above. One JSONL file per day in the plugin data"
 " folder. Older files are removed automatically based on the retention "
 "setting."
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:368
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:342
 msgid "Retention"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:368
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:342
 msgid "days"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:378
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:352
 #: octoprint_pandabreath/templates/pandabreath_tab.jinja2:654
 msgid "Firmware"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:392
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:352
 msgid ""
 "Firmware string reported by the Panda Breath. Empty until the device "
 "sends its first status frame."
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:397
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:368
 msgid "Frame logs on disk"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:406
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:377
 msgid "Delete all"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:409
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:379
 msgid ""
 "Removes every persistent frame log file in the plugin data folder. A "
 "fresh file will be created on the next received frame if persistence is "
 "enabled."
+msgstr ""
+
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:384
+msgid "Documentation"
+msgstr ""
+
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:389
+msgid "Configuration"
+msgstr ""
+
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:390
+msgid "what each setting does"
+msgstr ""
+
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:395
+msgid "User Guide"
+msgstr ""
+
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:396
+msgid "how to use the plugin"
+msgstr ""
+
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:399
+msgid "Credits"
+msgstr ""
+
+#: octoprint_pandabreath/templates/pandabreath_settings.jinja2:400
+msgid "Parts of the device protocol come from these projects:"
 msgstr ""
 
 #: octoprint_pandabreath/templates/pandabreath_sidebar.jinja2:3
@@ -1124,10 +1176,6 @@ msgstr ""
 
 #: octoprint_pandabreath/templates/pandabreath_tab.jinja2:645
 msgid "AP IP"
-msgstr ""
-
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:657
-msgid "Version"
 msgstr ""
 
 #: octoprint_pandabreath/templates/pandabreath_tab.jinja2:673

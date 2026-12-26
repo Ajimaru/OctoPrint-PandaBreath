@@ -458,8 +458,8 @@ class PandabreathPlugin(
     def get_assets(self):
         """Static assets shipped with the plugin (JS/CSS)."""
         return {
-            "js": ["js/pandabreath.js"],
-            "css": ["css/pandabreath.css"],
+            "js": ["js/pandabreath.js", "js/settings_help.js"],
+            "css": ["css/pandabreath.css", "css/settings_help.css"],
         }
 
     def get_template_configs(self):
@@ -484,7 +484,7 @@ class PandabreathPlugin(
                 "template": "pandabreath_sidebar.jinja2",
                 "custom_bindings": True,
             },
-            {"type": "settings", "custom_bindings": False},
+            {"type": "settings", "name": "Panda Breath", "custom_bindings": False},
             {
                 "type": "navbar",
                 "template": "pandabreath_navbar.jinja2",
@@ -495,6 +495,10 @@ class PandabreathPlugin(
                 ),
             },
         ]
+
+    def get_template_vars(self):
+        """Expose the plugin version to the settings header."""
+        return {"version": self._plugin_version}
 
     def is_template_autoescaped(self):
         """

@@ -74,7 +74,7 @@ Inbound commands on `<base>/command` use the controller verb form:
 ## Typical setup
 
 1. Bind the Panda Breath itself to your broker (device WebUI).
-2. Enable MQTT in PandaBreath settings and enter broker host/port
+2. Enable MQTT in the plugin settings and enter broker host/port
    (credentials if your broker needs them).
 3. Save. The bridge starts once the device has reported firmware V1.0.4+.
 4. Confirm the `<base>/state` topic updates and the device id was
