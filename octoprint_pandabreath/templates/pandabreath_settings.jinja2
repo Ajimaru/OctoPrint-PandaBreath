@@ -1,3 +1,9 @@
+{# help(text): "?" icon with a help bubble, see static/js/settings_help.js. #}
+{% macro help(text) -%}
+    &nbsp;<span class="pandabreath_help"
+                tabindex="0"
+                role="note">?<span class="pandabreath_help_text">{{ text }}</span></span>
+{%- endmacro %}
 <h2 style="font-size: 26px">
     <img src="{{ url_for('plugin.pandabreath.static', filename='img/pandabreath.svg') }}"
          alt=""
@@ -17,9 +23,7 @@
                        data-bind="checked: settings.plugins.pandabreath.observe_only">
                 <strong>{{ _("Observe-only mode") }}</strong>
             </label>
-            <span class="help-block">
-                {{ _("Recommended until validated on your hardware. The plugin still connects, binds and reads status, but blocks write commands over WebSocket, HTTP API and MQTT.") }}
-            </span>
+            <span class="help-block">{{ _("Recommended until validated on your hardware. The plugin still connects, binds and reads status, but blocks write commands over WebSocket, HTTP API and MQTT.") }}</span>
         </div>
     </div>
     <div class="control-group">
@@ -27,11 +31,8 @@
             <label class="checkbox">
                 <input type="checkbox"
                        data-bind="checked: settings.plugins.pandabreath.navbar_estop_enabled">
-                <strong>{{ _("Show emergency-stop button in navbar") }}</strong>
+                <strong>{{ _("Show emergency-stop button in navbar") }}</strong>{{ help(_("Triggers a confirmation dialog, then forces target=0, heater OFF and safety lock — even in observe-only mode.")) }}
             </label>
-            <span class="help-block">
-                {{ _("Triggers a confirmation dialog, then forces target=0, heater OFF and safety lock — even in observe-only mode.") }}
-            </span>
         </div>
     </div>
     <hr>
@@ -72,17 +73,14 @@
         </div>
     </div>
     <div class="control-group">
-        <label class="control-label">{{ _("Bound printer") }}</label>
+        <label class="control-label">{{ _("Bound printer") }}{{ help(_("The printer the Panda Breath is currently bound to (read from its last status snapshot).")) }}</label>
         <div class="controls">
             <span id="pandabreath_paired_printer_inline"
                   class="uneditable-input">{{ _("not bound") }}</span>
-            <span class="help-block">
-                {{ _("The printer the Panda Breath is currently bound to (read from its last status snapshot).") }}
-            </span>
         </div>
     </div>
     <div class="control-group">
-        <label class="control-label">{{ _("Pairing actions") }}</label>
+        <label class="control-label">{{ _("Pairing actions") }}{{ help(_("Scan starts a new LAN discovery (2-3 min; see Scan badge in Diagnostics). Refresh reconnects the WebSocket and may briefly show offline in the sidebar.")) }}</label>
         <div class="controls">
             <button type="button" class="btn" id="pandabreath_btn_scan_printers">
                 <i class="fa fa-search"></i>
@@ -92,9 +90,6 @@
                 <i class="fa fa-refresh"></i>
                 {{ _("Refresh from device") }}
             </button>
-            <span class="help-block">
-                {{ _("Scan starts a new LAN discovery (2-3 min; see Scan badge in Diagnostics). Refresh reconnects the WebSocket and may briefly show offline in the sidebar.") }}
-            </span>
         </div>
     </div>
     <hr>
@@ -104,11 +99,8 @@
             <label class="checkbox">
                 <input type="checkbox"
                        data-bind="checked: settings.plugins.pandabreath.tls_enabled">
-                {{ _("Enable TLS (wss://) for the WebSocket transport") }}
+                {{ _("Enable TLS (wss://) for the WebSocket transport") }}{{ help(_("Real Panda Breath firmware does not require TLS on its /ws endpoint. Only enable this if your network policy or a custom firmware needs it.")) }}
             </label>
-            <span class="help-block">
-                {{ _("Real Panda Breath firmware does not require TLS on its /ws endpoint. Only enable this if your network policy or a custom firmware needs it.") }}
-            </span>
         </div>
     </div>
     <div class="control-group"
@@ -147,22 +139,13 @@
     </div>
     <div data-bind="visible: settings.plugins.pandabreath.transport() === 'server'">
         <h4>{{ _("Pairing (server mode)") }}</h4>
+        <p class="help-block">{{ _("Bambu-emulation setups (server mode) need these credentials so the Panda Breath accepts the bind frame. Leave them empty for any other use.") }}</p>
         <div class="control-group">
-            <div class="controls">
-                <span class="help-block">
-                    {{ _("Bambu-emulation setups (server mode) need these credentials so the Panda Breath accepts the bind frame. Leave them empty for any other use.") }}
-                </span>
-            </div>
-        </div>
-        <div class="control-group">
-            <label class="control-label">{{ _("Host IP") }}</label>
+            <label class="control-label">{{ _("Host IP") }}{{ help(_("IP of this OctoPrint host, echoed back to the Panda Breath in the bind frame.")) }}</label>
             <div class="controls">
                 <input type="text"
                        placeholder="{{ _('leave empty to skip') }}"
                        data-bind="value: settings.plugins.pandabreath.host_ip">
-                <span class="help-block">
-                    {{ _("IP of this OctoPrint host, echoed back to the Panda Breath in the bind frame.") }}
-                </span>
             </div>
         </div>
         <div class="control-group">
@@ -196,7 +179,7 @@
         </div>
     </div>
     <div class="control-group">
-        <label class="control-label">{{ _("Timeout") }} (s)</label>
+        <label class="control-label">{{ _("Timeout") }} (s){{ help(_("The plugin goes into the safety lock when nothing arrives from the Panda Breath for this long.")) }}</label>
         <div class="controls">
             <input type="number"
                    step="1"
@@ -210,39 +193,29 @@
             <label class="checkbox">
                 <input type="checkbox"
                        data-bind="checked: settings.plugins.pandabreath.gcode_integration">
-                {{ _("Control chamber from M141/M191 in G-code") }}
+                {{ _("Control chamber from M141/M191 in G-code") }}{{ help(_("When your slicer or G-code sets a chamber temperature with M141/M191, apply it to the Panda Breath. The command is not forwarded to the printer (most firmware rejects it).")) }}
             </label>
-            <span class="help-block">
-                {{ _("When your slicer or G-code sets a chamber temperature with M141/M191, apply it to the Panda Breath. The command is not forwarded to the printer (most firmware rejects it).") }}
-            </span>
             <label class="checkbox">
                 <input type="checkbox"
                        data-bind="checked: settings.plugins.pandabreath.auto_on_print_start">
-                {{ _("Heat chamber when print starts") }}
+                {{ _("Heat chamber when print starts") }}{{ help(_("When a print starts, switch the Panda Breath to auto mode and heat to the print-start target below.")) }}
             </label>
-            <span class="help-block">
-                {{ _("When a print starts, switch the Panda Breath to auto mode and heat to the print-start target below.") }}
-            </span>
             <label class="checkbox">
                 <input type="checkbox"
                        data-bind="checked: settings.plugins.pandabreath.auto_off_print_end">
-                {{ _("Cool down when print ends") }}
+                {{ _("Cool down when print ends") }}{{ help(_("When a print finishes, is cancelled or fails, set the chamber target to 0 °C and switch the heater off.")) }}
             </label>
-            <span class="help-block">
-                {{ _("When a print finishes, is cancelled or fails, set the chamber target to 0 °C and switch the heater off.") }}
-            </span>
         </div>
     </div>
     <div class="control-group"
          data-bind="visible: settings.plugins.pandabreath.auto_on_print_start">
-        <label class="control-label">{{ _("Print-start target") }} (°C)</label>
+        <label class="control-label">{{ _("Print-start target") }} (°C){{ help(_("Chamber target when a print starts (0–60 °C).")) }}</label>
         <div class="controls">
             <input type="number"
                    min="0"
                    max="60"
                    step="1"
                    data-bind="value: settings.plugins.pandabreath.print_start_target">
-            <span class="help-block">{{ _("Chamber target when a print starts (0–60 °C).") }}</span>
         </div>
     </div>
     <hr>
@@ -253,11 +226,9 @@
                 <input type="checkbox"
                        id="pandabreath_mqtt_enabled"
                        data-bind="checked: settings.plugins.pandabreath.mqtt_enabled">
-                <strong>{{ _("Enable MQTT control bridge") }}</strong>
+                <strong>{{ _("Enable MQTT control bridge") }}</strong>{{ help(_("Control and status via your MQTT broker. The WebSocket connection stays in use for safety and setup.")) }}
             </label>
-            <span class="help-block">
-                {{ _('MQTT control + status via your broker. WebSocket remains for safety/setup. Requires firmware V1.0.4+. Bind the Panda to the same broker in its "Bind a Broker" menu.') }}
-            </span>
+            <span class="help-block">{{ _('Requires firmware V1.0.4+. Bind the Panda to the same broker in its "Bind a Broker" menu.') }}</span>
             <div id="pandabreath_mqtt_broker_hint"
                  class="alert alert-info"
                  style="display: none;
@@ -272,7 +243,7 @@
     </div>
     <div data-bind="visible: settings.plugins.pandabreath.mqtt_enabled">
         <div class="control-group">
-            <label class="control-label">{{ _("Broker host") }}</label>
+            <label class="control-label">{{ _("Broker host") }}{{ help(_('The broker the plugin connects to. If the Panda is already bound to a broker, "Use device broker" fills host/port/user from what the device reports (you still enter the password).')) }}</label>
             <div class="controls">
                 <input type="text"
                        placeholder="192.168.1.10"
@@ -281,9 +252,6 @@
                         class="btn"
                         id="pandabreath_mqtt_prefill"
                         style="margin-left: 6px">{{ _("Use device broker") }}</button>
-                <span class="help-block">
-                    {{ _('The broker the plugin connects to. If the Panda is already bound to a broker, "Use device broker" fills host/port/user from what the device reports (you still enter the password).') }}
-                </span>
             </div>
         </div>
         <div class="control-group">
@@ -311,7 +279,7 @@
             </div>
         </div>
         <div class="control-group">
-            <label class="control-label">{{ _("Base topic") }}</label>
+            <label class="control-label">{{ _("Base topic") }}{{ help(_("Where the plugin publishes: the status goes to &lt;base&gt;/state, commands are read from &lt;base&gt;/command.")) }}</label>
             <div class="controls">
                 <label class="checkbox">
                     <input type="checkbox"
@@ -327,10 +295,6 @@
                     {{ _("Active topic:") }}
                     <strong><span data-bind="text: (settings.plugins.pandabreath.mqtt_base_topic() || 'octoprint/pandabreath').replace(/\/+$/, '') + '/' + encodeURIComponent((settings.appearance.name() || '').trim())"></span></strong>
                 </span>
-                <span class="help-block"
-                      data-bind="visible: !settings.plugins.pandabreath.mqtt_use_appearance_name() || !settings.appearance.name()">
-                    {{ _("Plugin-owned topic namespace: status is published to <base>/state, inbound commands are read from <base>/command.") }}
-                </span>
             </div>
         </div>
         <div class="control-group">
@@ -338,11 +302,8 @@
                 <label class="checkbox">
                     <input type="checkbox"
                            data-bind="checked: settings.plugins.pandabreath.mqtt_allow_control">
-                    {{ _("Accept inbound commands over MQTT") }}
+                    {{ _("Accept inbound commands over MQTT") }}{{ help(_("When off, the plugin only publishes the status and ignores commands on &lt;base&gt;/command. Emergency stop is never accepted over MQTT, whatever is set here.")) }}
                 </label>
-                <span class="help-block">
-                    {{ _("When off, the bridge is telemetry-only (publishes status, ignores commands on <base>/command). Emergency stop is never accepted over MQTT regardless of this setting.") }}
-                </span>
             </div>
         </div>
     </div>
@@ -353,11 +314,8 @@
             <label class="checkbox">
                 <input type="checkbox"
                        data-bind="checked: settings.plugins.pandabreath.debug_panel_enabled">
-                <strong>{{ _("Show debug panel in plugin tab") }}</strong>
+                <strong>{{ _("Show debug panel in plugin tab") }}</strong>{{ help(_("Enable only when troubleshooting protocol issues — broadcasts are rate-limited but still add noise to the plugin-message channel.")) }}
             </label>
-            <span class="help-block">
-                {{ _("Enable only when troubleshooting protocol issues — broadcasts are rate-limited but still add noise to the plugin-message channel.") }}
-            </span>
         </div>
     </div>
     <div class="control-group"
@@ -366,11 +324,8 @@
             <label class="checkbox">
                 <input type="checkbox"
                        data-bind="checked: settings.plugins.pandabreath.frame_log_enabled">
-                <strong>{{ _("Persist WS frames to disk") }}</strong>
+                <strong>{{ _("Persist WS frames to disk") }}</strong>{{ help(_("Requires the debug panel above. One JSONL file per day in the plugin data folder. Older files are removed automatically based on the retention setting.")) }}
             </label>
-            <span class="help-block">
-                {{ _("Requires the debug panel above. One JSONL file per day in the plugin data folder. Older files are removed automatically based on the retention setting.") }}
-            </span>
         </div>
     </div>
     <div class="control-group"
@@ -385,7 +340,7 @@
         </div>
     </div>
     <div class="control-group">
-        <label class="control-label">{{ _("Firmware") }}</label>
+        <label class="control-label">{{ _("Firmware") }}{{ help(_("Firmware string reported by the Panda Breath. Empty until the device sends its first status frame.")) }}</label>
         <div class="controls">
             <span id="pandabreath_fwversion_inline"
                   class="uneditable-input">{{ _("not reported") }}</span>
@@ -398,9 +353,6 @@
             <span id="pandabreath_fw_incompatible_hint"
                   class="help-block text-warning"
                   style="display: none"></span>
-            <span class="help-block">
-                {{ _("Firmware string reported by the Panda Breath. Empty until the device sends its first status frame.") }}
-            </span>
         </div>
     </div>
     <div class="control-group">
@@ -415,9 +367,7 @@
                 <i class="fa fa-trash"></i>
                 {{ _("Delete all") }}
             </button>
-            <span class="help-block">
-                {{ _("Removes every persistent frame log file in the plugin data folder. A fresh file will be created on the next received frame if persistence is enabled.") }}
-            </span>
+            <span class="help-block">{{ _("Removes every persistent frame log file in the plugin data folder. A fresh file will be created on the next received frame if persistence is enabled.") }}</span>
         </div>
     </div>
 </form>

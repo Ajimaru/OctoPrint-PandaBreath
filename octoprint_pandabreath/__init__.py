@@ -458,8 +458,8 @@ class PandabreathPlugin(
     def get_assets(self):
         """Static assets shipped with the plugin (JS/CSS)."""
         return {
-            "js": ["js/pandabreath.js"],
-            "css": ["css/pandabreath.css"],
+            "js": ["js/pandabreath.js", "js/settings_help.js"],
+            "css": ["css/pandabreath.css", "css/settings_help.css"],
         }
 
     def get_template_configs(self):
