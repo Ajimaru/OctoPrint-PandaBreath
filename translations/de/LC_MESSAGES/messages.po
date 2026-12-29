@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OctoPrint-PandaBreath 0.3.1\n"
 "Report-Msgid-Bugs-To: i18n@octoprint.org\n"
-"POT-Creation-Date: 2026-12-29 10:20+0100\n"
+"POT-Creation-Date: 2026-12-29 09:50+0100\n"
 "PO-Revision-Date: 2026-06-03 20:12+0200\n"
 "Last-Translator: Ajimaru\n"
 "Language: de\n"
@@ -19,27 +19,27 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: octoprint_pandabreath/__init__.py:540
+#: octoprint_pandabreath/__init__.py:542
 msgid "View chamber status"
 msgstr "Kammerstatus anzeigen"
 
-#: octoprint_pandabreath/__init__.py:541
+#: octoprint_pandabreath/__init__.py:543
 msgid "Allows reading Panda Breath chamber state."
 msgstr "Erlaubt das Lesen des Panda-Breath-Kammerzustands."
 
-#: octoprint_pandabreath/__init__.py:548
+#: octoprint_pandabreath/__init__.py:550
 msgid "Control chamber heater"
 msgstr "Kammerheizung steuern"
 
-#: octoprint_pandabreath/__init__.py:549
+#: octoprint_pandabreath/__init__.py:551
 msgid "Allows changing target, mode and heater state."
 msgstr "Ermöglicht das Ändern von Ziel, Modus und Heizzustand."
 
-#: octoprint_pandabreath/__init__.py:556
+#: octoprint_pandabreath/__init__.py:558
 msgid "Administer chamber lock"
 msgstr "Kammerverriegelung verwalten"
 
-#: octoprint_pandabreath/__init__.py:557
+#: octoprint_pandabreath/__init__.py:559
 msgid "Allows locking/unlocking the safety interlock."
 msgstr "Ermöglicht das Ver-/Entriegeln der Sicherheitsverriegelung."
 
@@ -174,26 +174,48 @@ msgstr "EIN (inaktiv)"
 msgid "Delete "
 msgstr "Löschen "
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1134
+#: octoprint_pandabreath/static/js/pandabreath.js:1033
+msgid "Print not started: drying is prepared or running. Stop drying first."
+msgstr ""
+"Druck nicht gestartet: Trocknung ist vorbereitet oder läuft. Beende "
+"zuerst die Trocknung."
+
+#: octoprint_pandabreath/static/js/pandabreath.js:1036
+msgid ""
+"A print was started while drying and is being cancelled. Check the "
+"printer."
+msgstr ""
+"Während der Trocknung wurde ein Druck gestartet, er wird abgebrochen. "
+"Prüfe den Drucker."
+
+#: octoprint_pandabreath/static/js/pandabreath.js:1040
+msgid ""
+"A print was started while drying and could not be cancelled. Stop it at "
+"the printer."
+msgstr ""
+"Während der Trocknung wurde ein Druck gestartet, der sich nicht abbrechen"
+" ließ. Stoppe ihn am Drucker."
+
+#: octoprint_pandabreath/static/js/pandabreath.js:1165
 msgid "Request failed"
 msgstr "Anfrage fehlgeschlagen"
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1224
+#: octoprint_pandabreath/static/js/pandabreath.js:1255
 msgid "Enter a preset name first."
 msgstr "Gib zuerst einen Namen für die Voreinstellung ein."
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1233
+#: octoprint_pandabreath/static/js/pandabreath.js:1264
 msgid "Preset name may use letters, digits, spaces, '-' and '_' (max 32 chars)."
 msgstr ""
 "Der Name darf Buchstaben, Ziffern, Leerzeichen, '-' und '_' enthalten "
 "(max. 32 Zeichen)."
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1252
+#: octoprint_pandabreath/static/js/pandabreath.js:1283
 #: octoprint_pandabreath/templates/pandabreath_tab.jinja2:315
 msgid "Delete preset"
 msgstr "Voreinstellung löschen"
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1403
+#: octoprint_pandabreath/static/js/pandabreath.js:1434
 #: octoprint_pandabreath/templates/pandabreath_tab.jinja2:396
 msgid ""
 "Drying is disabled while the printer is running a job, heating or still "
@@ -203,19 +225,19 @@ msgstr ""
 "ausführt, heizt oder noch heiß ist — die Kammer wird zum Drucken "
 "benötigt, nicht zum Filament-Trocknen."
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1409
+#: octoprint_pandabreath/static/js/pandabreath.js:1440
 msgid "Turn Power on in the Chamber tab to start drying."
 msgstr "Schalte im Kammer-Tab die Leistung ein, um die Trocknung zu starten."
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1411
+#: octoprint_pandabreath/static/js/pandabreath.js:1442
 msgid "Reading the settings back from the Panda Breath…"
 msgstr "Einstellungen werden vom Panda Breath zurückgelesen…"
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1468
+#: octoprint_pandabreath/static/js/pandabreath.js:1499
 msgid "Printer scan triggered — refresh in a few seconds."
 msgstr "Druckersuche ausgelöst — in wenigen Sekunden aktualisieren."
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1489
+#: octoprint_pandabreath/static/js/pandabreath.js:1520
 msgid ""
 "Forcing a reconnect — sidebar will blip offline briefly while a fresh "
 "snapshot is pulled."
@@ -223,44 +245,44 @@ msgstr ""
 "Erzwingt eine Neuverbindung — die Sidebar zeigt kurz „offline“, während "
 "ein frischer Status abgerufen wird."
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1512
+#: octoprint_pandabreath/static/js/pandabreath.js:1543
 msgid "Delete all persistent frame logs?"
 msgstr "Alle persistenten Frame-Protokolle löschen?"
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1528
+#: octoprint_pandabreath/static/js/pandabreath.js:1559
 msgid "Deleted "
 msgstr "Gelöscht "
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1530
+#: octoprint_pandabreath/static/js/pandabreath.js:1561
 msgid " frame log file(s)."
 msgstr " Frame-Protokolldatei(en)."
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1537
+#: octoprint_pandabreath/static/js/pandabreath.js:1568
 msgid "Delete failed"
 msgstr "Löschen fehlgeschlagen"
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1548
+#: octoprint_pandabreath/static/js/pandabreath.js:1579
 #: octoprint_pandabreath/templates/pandabreath_settings.jinja2:371
 msgid "no log files"
 msgstr "keine Protokolldateien"
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1550
+#: octoprint_pandabreath/static/js/pandabreath.js:1581
 msgid " file(s)"
 msgstr " Datei(en)"
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1611
+#: octoprint_pandabreath/static/js/pandabreath.js:1642
 msgid "Chamber temperature"
 msgstr "Kammertemperatur"
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1617
+#: octoprint_pandabreath/static/js/pandabreath.js:1648
 msgid "Chamber target"
 msgstr "Kammer-Zieltemperatur"
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1657
+#: octoprint_pandabreath/static/js/pandabreath.js:1688
 msgid "min"
 msgstr "Min"
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1694
+#: octoprint_pandabreath/static/js/pandabreath.js:1725
 msgid ""
 "Trigger Panda Breath emergency stop?\n"
 "\n"
@@ -274,7 +296,7 @@ msgstr ""
 "Sicherheitsverriegelung — auch im Nur-Beobachten-Modus. Die Panda-Breath-"
 "Firmware stoppt einen laufenden Trocknungszyklus von selbst."
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1705
+#: octoprint_pandabreath/static/js/pandabreath.js:1736
 msgid "Emergency stop sent."
 msgstr "Notausschalter ausgelöst."
 
@@ -1213,10 +1235,13 @@ msgstr "Druckkopf/-köpfe ist/sind aus / kalt."
 #: octoprint_pandabreath/templates/pandabreath_tab.jinja2:461
 msgid ""
 "This connection (e.g. Moonraker/Klipper) can't block heating/movement "
-"G-code — advisory only, not enforced."
+"G-code — advisory only, not enforced. A print started at the printer "
+"itself is cancelled, but its start routine may still run."
 msgstr ""
 "Diese Verbindung (z. B. Moonraker/Klipper) kann Heiz-/Bewegungs-G-Code "
-"nicht sperren — nur ein Hinweis, keine erzwungene Sperre."
+"nicht sperren — nur ein Hinweis, keine erzwungene Sperre. Ein am Drucker "
+"selbst gestarteter Druck wird abgebrochen, seine Startroutine kann aber "
+"noch laufen."
 
 #: octoprint_pandabreath/templates/pandabreath_tab.jinja2:468
 msgid "Drying is prepared — printing, heating and movement are blocked."

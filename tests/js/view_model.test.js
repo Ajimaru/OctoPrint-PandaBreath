@@ -241,3 +241,20 @@ test("the hint names the real reason why drying cannot start", () => {
     const hot = build({mode: "dry"}, 55);
     assert.match(hot.model.startDryingHint(), /still hot/);
 });
+
+test("one notice tells what became of a print started while drying", () => {
+    const page = build();
+    const shown = () => page.notices.filter((notice) => !notice.removed);
+    for (const [result, text] of [
+        ["refused", /^Print not started/],
+        ["cancelling", /is being cancelled/],
+        ["failed", /could not be cancelled/]
+    ]) {
+        page.model.onDataUpdaterPluginMessage("pandabreath", {
+            kind: "print_blocked",
+            result
+        });
+        assert.equal(shown().length, 1);
+        assert.match(shown()[0].text, text);
+    }
+});

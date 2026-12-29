@@ -458,7 +458,7 @@
                     </label>
                     <p class="text-error" data-bind="visible: !gcodeHookEffective()">
                         <i class="fa fa-exclamation-triangle"></i>
-                        {{ _("This connection (e.g. Moonraker/Klipper) can't block heating/movement G-code — advisory only, not enforced.") }}
+                        {{ _("This connection (e.g. Moonraker/Klipper) can't block heating/movement G-code — advisory only, not enforced. A print started at the printer itself is cancelled, but its start routine may still run.") }}
                     </p>
                 </div>
                 <!-- Panel 2: preset + start/stop + countdown (post-confirm) -->

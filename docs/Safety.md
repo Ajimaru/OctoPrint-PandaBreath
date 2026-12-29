@@ -88,11 +88,20 @@ interlock keeps those two uses from clashing in both directions.
    the paired printer are off and below 50 °C.
 2. Confirming arms `drying_locked`. From then on, until the cycle is
    stopped or the mode is switched away from dry:
-   - **Print starts are refused** via the `octoprint.printer.print.starting`
-     hook, with an explanatory error.
+   - **Prints are refused** when they are started through OctoPrint: in the
+     web interface, or by a slicer or app that uses its API. An upload with
+     "print" set is refused as a whole, upload the file without it.
+   - **Prints started elsewhere are cancelled** as soon as OctoPrint reports
+     them, for example one started at the printer's display. The interlock
+     stays armed and the chamber keeps heating.
    - **Heating G-code is blocked**: `M104`/`M109` (hotend), `M140`/`M190`
-     (bed).
+     (bed). Switching a heater off (`S0`) always works.
    - **Movement G-code is blocked**: `G28` (homing), `G0`/`G1` (moves).
+   - **Chamber G-code is ignored**: `M141`/`M191` in a start script cannot
+     take the chamber out of dry-mode.
+
+While a dry cycle runs or is prepared, **Cool down when print ends** has no
+effect: the heater then belongs to the filament.
 
 Stopping the cycle (or cancelling from the dialog before it starts) clears
 `drying_prepared` and disarms the interlock immediately.
@@ -104,11 +113,15 @@ Stopping the cycle (or cancelling from the dialog before it starts) clears
 > others) bypass entirely by talking straight to their own backend. The
 > plugin detects this (`gcode_hook_effective` in the snapshot) and shows
 > a warning in the Prepare Drying dialog and the Drying tab when it
-> can't back the lock with an enforced block. **Print starts stay
-> blocked everywhere** — that hook is connector-agnostic — but on a
-> non-serial connector, treat the heating/movement lock as advisory
-> only and keep the printer's other controls (terminal, macros, jog)
-> away from other operators while drying.
+> can't back the lock with an enforced block.
+>
+> **Print starts through OctoPrint stay blocked everywhere**, whatever the
+> connector: the printer never gets to see the job. **A print started at the
+> printer itself can only be cancelled once it runs.** Klipper finishes the line
+> it is working on before it cancels, and that can be a whole start macro with
+> homing, heating and bed leveling. On a non-serial connector, treat the lock as
+> advisory only and keep the printer's other controls (display, terminal,
+> macros, jog) away from other operators while drying.
 
 ## Printer-link barrier
 

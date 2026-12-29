@@ -31,6 +31,7 @@ from flask_babel import gettext
 from octoprint.access import ADMIN_GROUP
 from octoprint.access.permissions import Permissions
 from octoprint.events import Events
+from octoprint.settings import valid_boolean_trues
 from octoprint.util import RepeatedTimer
 
 from .controller import (
@@ -241,7 +242,7 @@ class PandabreathPlugin(
     Wire the Panda Breath protocol adapter and chamber controller into OctoPrint.
 
     Hooks into OctoPrint's lifecycle, settings, API, event bus, GCODE-
-    queuing hook and print-starting hook.
+    queuing hook and API-request hook.
     """
 
     # OctoPrint injects these attributes after construction (see
@@ -273,6 +274,7 @@ class PandabreathPlugin(
         # self._adapter while the first adapter is still running — a leaked
         # thread that keeps pushing status into a dead controller.
         self._restart_lock = threading.Lock()
+        self._cancel_thread = None  # see _cancel_blocked_print()
         # Throttle frame broadcasts: an idle Panda emits status frames
         # every few seconds, but a chatty bind sequence can burst. Cap
         # the per-second push rate so a busy plugin-message channel
@@ -822,10 +824,10 @@ class PandabreathPlugin(
         # Drying interlock: the chamber's dry-mode is for drying filament,
         # not for printing. While the OctoPrint printer this Panda is paired
         # with is running a job (or starting/pausing/cancelling one), reject
-        # the two commands that would arm a dry cycle. The frontend disables
+        # the commands that would arm a dry cycle. The frontend disables
         # the buttons too, but a direct API call must not bypass this.
         if (
-            command in ("start_drying",)
+            command in ("start_drying", "prepare_drying")
             or (command == "set_mode" and data.get("mode") == "dry")
         ) and self._printer_is_busy():
             return flask.make_response(
@@ -945,13 +947,23 @@ class PandabreathPlugin(
     # ---- EventHandlerPlugin -----------------------------------------
 
     def on_event(self, event, payload):  # pylint: disable=unused-argument
-        """React to print-lifecycle events for auto-on / auto-off."""
+        """React to print-lifecycle events: drying interlock, auto-on / auto-off."""
         # ``payload`` is part of the EventHandlerPlugin contract; we do not
         # use it but must accept it.
         if self._controller is None:
             return
         get_bool = self._settings.get_boolean
-        if event == Events.PRINT_STARTED and get_bool(["auto_on_print_start"]):
+        # OctoPrint's Moonraker connector reports a job that was started at the
+        # printer only by the new state. The event can be late, so ask for it.
+        started = event == Events.PRINT_STARTED or (
+            event == Events.PRINTER_STATE_CHANGED
+            and self._printer.get_state_id() == "PRINTING"
+        )
+        if started and self._controller.is_drying_locked():
+            # Must come before auto-on: that would leave dry-mode, which
+            # disarms the interlock.
+            self._cancel_blocked_print()
+        elif event == Events.PRINT_STARTED and get_bool(["auto_on_print_start"]):
             target = float(self._settings.get(["print_start_target"]))
             try:
                 self._controller.set_mode(MODE_AUTO)
@@ -962,11 +974,13 @@ class PandabreathPlugin(
                 self._logger.exception(
                     "PandaBreath: failed to apply auto-on at print start"
                 )
-        elif event in (
-            Events.PRINT_DONE,
-            Events.PRINT_FAILED,
-            Events.PRINT_CANCELLED,
-        ) and get_bool(["auto_off_print_end"]):
+        elif (
+            event in (Events.PRINT_DONE, Events.PRINT_FAILED, Events.PRINT_CANCELLED)
+            and get_bool(["auto_off_print_end"])
+            # The heater belongs to the filament now, not to the print that
+            # ended — cancelling a blocked print ends up here as well.
+            and not self._controller.is_drying()
+        ):
             try:
                 self._controller.set_target(0.0)
                 self._controller.set_heater(False)
@@ -975,7 +989,95 @@ class PandabreathPlugin(
                     "PandaBreath: failed to apply auto-off at print end"
                 )
 
-    # ---- Print-start hook --------------------------------------------
+    # ---- Drying interlock: print jobs --------------------------------
+
+    # The views of OctoPrint's API that can start a print.
+    _PRINT_ENDPOINTS = ("api.controlJob", "api.gcodeFileCommand", "api.uploadGcodeFile")
+
+    def hook_before_request(self, *args, **kwargs):  # pylint: disable=unused-argument
+        """
+        Return the handlers OctoPrint runs before every API request.
+
+        Signature dictated by OctoPrint's ``octoprint.server.api.before_request``
+        hook contract.
+        """
+        return [self._refuse_print_request]
+
+    def _refuse_print_request(self):
+        """
+        Refuse an API request that starts a print while the interlock is armed.
+
+        Covers the web interface, slicers and all other API clients with every
+        connector: the printer never gets to see the job. Returns None to let
+        OctoPrint handle the request.
+        """
+        request = flask.request
+        if (
+            self._controller is None
+            or request.method != "POST"
+            or request.endpoint not in self._PRINT_ENDPOINTS
+            or not self._controller.is_drying_locked()
+        ):
+            return None
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            data = request.values  # an upload
+        starts_job = request.endpoint == "api.controlJob" and data.get("command") in (
+            "start",
+            "restart",
+        )
+        if not starts_job and data.get("print") not in valid_boolean_trues:
+            return None
+        self._logger.warning(
+            "PandaBreath: refused to start a print, the drying interlock is armed"
+        )
+        self._send_plugin_message({"kind": "print_blocked", "result": "refused"})
+        return flask.make_response(
+            flask.jsonify(
+                {
+                    "error": (
+                        "Cannot start a print while drying is prepared or "
+                        "running in the Panda Breath. Stop drying first."
+                    )
+                }
+            ),
+            409,
+        )
+
+    def _cancel_blocked_print(self):
+        """
+        Cancel a print that got past _refuse_print_request().
+
+        That is one started at the printer itself or by another plugin. On the
+        serial connection hook_gcode_queuing holds back heating and movement
+        until the cancel lands. Klipper first finishes the line it is working
+        on, which can be a start macro of several minutes, and the call returns
+        only then. Hence the thread: OctoPrint sends the events to all plugins
+        from a single one.
+        """
+        if self._cancel_thread is not None and self._cancel_thread.is_alive():
+            return  # the start and the new state report the same job
+        self._logger.warning(
+            "PandaBreath: print started while the drying interlock is armed, "
+            "cancelling it"
+        )
+        self._send_plugin_message({"kind": "print_blocked", "result": "cancelling"})
+        self._cancel_thread = threading.Thread(
+            target=self._cancel_print, name="PandaBreath cancel", daemon=True
+        )
+        self._cancel_thread.start()
+
+    def _cancel_print(self):
+        """Cancel the running print and tell the operator if that fails."""
+        try:
+            self._printer.cancel_print(tags={"source:plugin", "plugin:pandabreath"})
+        except Exception:  # pylint: disable=broad-exception-caught
+            # Third-party connectors run here; whatever they raise, the
+            # operator has to learn that the print may still be running.
+            self._logger.exception("PandaBreath: could not cancel the blocked print")
+            self._send_plugin_message({"kind": "print_blocked", "result": "failed"})
+
+    # ---- connector probe ---------------------------------------------
 
     # Connector ids (OctoPrint's ``connection_state["connector"]``) whose
     # GCODE actually flows through the serial_connector plugin's
@@ -983,8 +1085,8 @@ class PandabreathPlugin(
     # hook_gcode_queuing below relies on. Third-party connectors (Moonraker,
     # Prusa Connect, ...) send GCODE straight to their own backend and never
     # invoke it, so the movement/heater block in hook_gcode_queuing is a
-    # no-op there; print-starting stays enforced everywhere since it isn't
-    # connector-specific. See _gcode_hook_effective() and the
+    # no-op there; print jobs are refused everywhere, see
+    # _refuse_print_request(). See _gcode_hook_effective() and the
     # ``gcode_hook_effective`` snapshot field the UI warns on.
     _SERIAL_CONNECTOR_IDS = ("serial",)
 
@@ -1016,37 +1118,6 @@ class PandabreathPlugin(
             return True
         return connector in self._SERIAL_CONNECTOR_IDS
 
-    def hook_print_starting(  # pylint: disable=unused-argument
-        self, comm_instance, filename, user, *args, **kwargs
-    ):
-        """
-        Refuse to start a print job while the drying interlock is armed.
-
-        Signature dictated by OctoPrint's ``octoprint.printer.print.starting``
-        hook contract. Returning a non-empty string aborts the print start
-        and surfaces the string as the error shown to the user; returning
-        ``None`` allows it. Fails open (returns None) if the controller
-        isn't up — the existing drying interlock (heat/movement block) is
-        the backstop in that case. Connector-agnostic: print start always
-        goes through OctoPrint core regardless of which connector plugin is
-        active, unlike hook_gcode_queuing below.
-        """
-        controller = self._controller
-        if controller is None:
-            return None
-        try:
-            if controller.is_drying_locked():
-                return (
-                    "PandaBreath: cannot start a print while drying mode is "
-                    "prepared/active. Stop drying first."
-                )
-        except Exception:  # pylint: disable=broad-exception-caught
-            self._logger.debug(
-                "PandaBreath: drying-lock probe failed in print-starting hook",
-                exc_info=True,
-            )
-        return None
-
     # ---- GCODE hook (M141 / M191, drying interlock) -------------------
 
     # GCODE codes that move or home an axis — blocked while the drying
@@ -1056,6 +1127,18 @@ class PandabreathPlugin(
     # GCODE codes that command a heater — blocked for the same reason
     # (M104/M109 hotend, M140/M190 bed).
     _DRYING_BLOCKED_HEATER_GCODES = ("M104", "M109", "M140", "M190")
+    # … except for switching a heater off, which is always allowed.
+    _HEATER_OFF = re.compile(
+        r"M(?:104|109|140|190)(?:\s+T\d+)?\s+S0+(?:\.0*)?(?:\s+T\d+)?", re.IGNORECASE
+    )
+    # GCODE codes that re-target the chamber. While drying they are blocked as
+    # well: they switch to auto-mode, and leaving dry-mode disarms the interlock.
+    _CHAMBER_GCODES = ("M141", "M191")
+    # Sent instead of a command the printer must not get: a temperature report,
+    # which does nothing. Dropping the command is no option, OctoPrint sends the
+    # next line of a script only after the "ok" for the last one. A dropped line
+    # in the script after a cancel kept it in "Cancelling" until a timeout.
+    _HARMLESS_GCODE = "M105"
 
     def hook_gcode_queuing(  # pylint: disable=unused-argument
         self,
@@ -1076,11 +1159,15 @@ class PandabreathPlugin(
         arguments must be accepted even when we only consume ``cmd`` and
         ``gcode``. The optional ``subcode``/``tags`` keyword arguments are
         absorbed by ``**kwargs`` since this hook does not use them.
+
+        Returns None to send the command as it is, or what to send instead.
         """
-        if self._controller is None:
+        if self._controller is None or self._HEATER_OFF.fullmatch(cmd.strip()):
             return None
-        if gcode in self._DRYING_BLOCKED_MOVEMENT_GCODES or (
-            gcode in self._DRYING_BLOCKED_HEATER_GCODES
+        if gcode in (
+            self._DRYING_BLOCKED_MOVEMENT_GCODES
+            + self._DRYING_BLOCKED_HEATER_GCODES
+            + self._CHAMBER_GCODES
         ):
             try:
                 locked = self._controller.is_drying_locked()
@@ -1095,13 +1182,12 @@ class PandabreathPlugin(
                     "PandaBreath: blocked %s while drying interlock armed",
                     gcode,
                 )
-                # Swallow the command instead of forwarding it — the bed/
-                # toolhead was parked by the operator via "Prepare Drying"
-                # and must not move or heat until drying is stopped.
-                return (None,)
+                # The bed/toolhead was parked by the operator via "Prepare
+                # Drying" and must not move or heat until drying is stopped.
+                return self._HARMLESS_GCODE
         if not self._settings.get_boolean(["gcode_integration"]):
             return None
-        if gcode not in ("M141", "M191"):
+        if gcode not in self._CHAMBER_GCODES:
             return None
         target = self._parse_s_value(cmd)
         if target is None:
@@ -1111,9 +1197,8 @@ class PandabreathPlugin(
             self._controller.set_target(target)
         except (ValueError, PermissionError):
             self._logger.exception("PandaBreath: failed to apply %s", gcode)
-        # Swallow the command — OctoPrint would otherwise forward it to
-        # the printer firmware, which usually does not handle M141/M191.
-        return (None,)
+        # The printer firmware usually does not handle M141/M191.
+        return self._HARMLESS_GCODE
 
     @staticmethod
     def _parse_s_value(cmd):
@@ -1502,8 +1587,8 @@ class PandabreathPlugin(
         # True unless the active printer connector is known to bypass
         # hook_gcode_queuing (see _gcode_hook_effective) — the UI uses this
         # to warn that the drying interlock can't back its heating/movement
-        # block with a server-side GCODE block on this connector, only the
-        # print-starting hook (which is connector-agnostic) still applies.
+        # block with a server-side GCODE block on this connector; only print
+        # jobs are refused with every connector.
         snapshot["gcode_hook_effective"] = self._gcode_hook_effective()
 
     def _push_status(self, snapshot):
@@ -1635,6 +1720,6 @@ def __plugin_load__():  # mandatory OctoPrint loader hook name
     module.__plugin_hooks__ = {
         "octoprint.plugin.softwareupdate.check_config": impl.get_update_information,
         "octoprint.comm.protocol.gcode.queuing": impl.hook_gcode_queuing,
-        "octoprint.printer.print.starting": impl.hook_print_starting,
         "octoprint.access.permissions": impl.get_additional_permissions,
+        "octoprint.server.api.before_request": impl.hook_before_request,
     }

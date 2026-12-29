@@ -1022,6 +1022,35 @@ $(function () {
         var MIN_SAMPLE_SPACING_MS = 4500;
         var _lastSampleAt = 0;
 
+        var printBlockedNotice = null;
+        /**
+         * Tell what became of a print that was started while drying.
+         *
+         * @param {string} result - "refused", "cancelling" or "failed" (to cancel).
+         */
+        self.showPrintBlocked = function (result) {
+            var text = {
+                refused: gettext(
+                    "Print not started: drying is prepared or running. Stop drying first."
+                ),
+                cancelling: gettext(
+                    "A print was started while drying and is being cancelled. " +
+                        "Check the printer."
+                ),
+                failed: gettext(
+                    "A print was started while drying and could not be cancelled. " +
+                        "Stop it at the printer."
+                )
+            }[result];
+            if (printBlockedNotice) printBlockedNotice.remove();
+            printBlockedNotice = new PNotify({
+                title: "Panda Breath",
+                text: text,
+                type: "error",
+                hide: false
+            });
+        };
+
         /**
          * OctoPrint callback: apply status pushes, frames and connection changes.
          *
@@ -1060,6 +1089,8 @@ $(function () {
                 self.latestIncompatibleFwVersion(
                     message.latest_incompatible_fw_version || null
                 );
+            } else if (message.kind === "print_blocked") {
+                self.showPrintBlocked(message.result);
             } else if (message.kind === "frame") {
                 if (!self.debugPanelEnabled()) return;
                 var entry = withDisplay({
