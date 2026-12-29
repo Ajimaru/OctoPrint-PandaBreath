@@ -540,9 +540,7 @@
                             </button>
                         </div>
                         <span class="help-block"
-                              data-bind="visible: !canStartDrying() && !dryingActive()">
-                            {{ _("Turn Power on in the Chamber tab to start drying.") }}
-                        </span>
+                              data-bind="visible: startDryingHint, text: startDryingHint"></span>
                     </div>
                 </div>
                 <!-- Panel 3: close-confirmation ((x) while armed) -->

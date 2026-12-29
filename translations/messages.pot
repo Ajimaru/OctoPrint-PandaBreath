@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: i18n@octoprint.org\n"
-"POT-Creation-Date: 2026-12-29 10:19+0100\n"
+"POT-Creation-Date: 2026-12-29 10:20+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -41,7 +41,7 @@ msgstr ""
 msgid "Allows locking/unlocking the safety interlock."
 msgstr ""
 
-#: octoprint_pandabreath/static/js/pandabreath.js:159
+#: octoprint_pandabreath/static/js/pandabreath.js:163
 #, python-format
 msgid ""
 "Firmware %(version)s is out but not compatible: it drops the Web UI, Home"
@@ -49,191 +49,206 @@ msgid ""
 " on the V1.x firmware."
 msgstr ""
 
-#: octoprint_pandabreath/static/js/pandabreath.js:175
+#: octoprint_pandabreath/static/js/pandabreath.js:179
 #: octoprint_pandabreath/templates/pandabreath_settings.jinja2:355
 msgid "not reported"
 msgstr ""
 
-#: octoprint_pandabreath/static/js/pandabreath.js:209
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:665
+#: octoprint_pandabreath/static/js/pandabreath.js:213
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:670
 msgid " available"
 msgstr ""
 
-#: octoprint_pandabreath/static/js/pandabreath.js:310
+#: octoprint_pandabreath/static/js/pandabreath.js:314
 msgid "waiting for device status"
 msgstr ""
 
-#: octoprint_pandabreath/static/js/pandabreath.js:312
+#: octoprint_pandabreath/static/js/pandabreath.js:316
 msgid "supported"
 msgstr ""
 
-#: octoprint_pandabreath/static/js/pandabreath.js:313
+#: octoprint_pandabreath/static/js/pandabreath.js:317
 msgid "requires firmware V1.0.4+"
 msgstr ""
 
-#: octoprint_pandabreath/static/js/pandabreath.js:316
+#: octoprint_pandabreath/static/js/pandabreath.js:320
 msgid "disabled"
 msgstr ""
 
-#: octoprint_pandabreath/static/js/pandabreath.js:317
+#: octoprint_pandabreath/static/js/pandabreath.js:321
 msgid "active"
 msgstr ""
 
-#: octoprint_pandabreath/static/js/pandabreath.js:317
+#: octoprint_pandabreath/static/js/pandabreath.js:321
 msgid "enabled, waiting"
 msgstr ""
 
-#: octoprint_pandabreath/static/js/pandabreath.js:388
+#: octoprint_pandabreath/static/js/pandabreath.js:392
 msgid "on"
 msgstr ""
 
-#: octoprint_pandabreath/static/js/pandabreath.js:388
+#: octoprint_pandabreath/static/js/pandabreath.js:392
 msgid "off"
 msgstr ""
 
-#: octoprint_pandabreath/static/js/pandabreath.js:406
+#: octoprint_pandabreath/static/js/pandabreath.js:410
 #: octoprint_pandabreath/templates/pandabreath_settings.jinja2:91
 #: octoprint_pandabreath/templates/pandabreath_sidebar.jinja2:28
 msgid "not bound"
 msgstr ""
 
-#: octoprint_pandabreath/static/js/pandabreath.js:425
-#: octoprint_pandabreath/static/js/pandabreath.js:442
+#: octoprint_pandabreath/static/js/pandabreath.js:429
+#: octoprint_pandabreath/static/js/pandabreath.js:446
 msgid "unknown"
 msgstr ""
 
-#: octoprint_pandabreath/static/js/pandabreath.js:426
-#: octoprint_pandabreath/static/js/pandabreath.js:444
-#: octoprint_pandabreath/static/js/pandabreath.js:690
+#: octoprint_pandabreath/static/js/pandabreath.js:430
+#: octoprint_pandabreath/static/js/pandabreath.js:448
+#: octoprint_pandabreath/static/js/pandabreath.js:694
 msgid "binding"
 msgstr ""
 
-#: octoprint_pandabreath/static/js/pandabreath.js:427
+#: octoprint_pandabreath/static/js/pandabreath.js:431
 msgid "bound"
 msgstr ""
 
-#: octoprint_pandabreath/static/js/pandabreath.js:428
-#: octoprint_pandabreath/static/js/pandabreath.js:445
+#: octoprint_pandabreath/static/js/pandabreath.js:432
+#: octoprint_pandabreath/static/js/pandabreath.js:449
 msgid "unreachable"
 msgstr ""
 
-#: octoprint_pandabreath/static/js/pandabreath.js:429
-#: octoprint_pandabreath/static/js/pandabreath.js:446
+#: octoprint_pandabreath/static/js/pandabreath.js:433
+#: octoprint_pandabreath/static/js/pandabreath.js:450
 msgid "state "
 msgstr ""
 
-#: octoprint_pandabreath/static/js/pandabreath.js:443
+#: octoprint_pandabreath/static/js/pandabreath.js:447
 msgid "reachable"
 msgstr ""
 
-#: octoprint_pandabreath/static/js/pandabreath.js:464
+#: octoprint_pandabreath/static/js/pandabreath.js:468
 msgid "idle"
 msgstr ""
 
-#: octoprint_pandabreath/static/js/pandabreath.js:465
+#: octoprint_pandabreath/static/js/pandabreath.js:469
 msgid "scanning…"
 msgstr ""
 
-#: octoprint_pandabreath/static/js/pandabreath.js:466
+#: octoprint_pandabreath/static/js/pandabreath.js:470
 msgid "complete"
 msgstr ""
 
-#: octoprint_pandabreath/static/js/pandabreath.js:498
+#: octoprint_pandabreath/static/js/pandabreath.js:502
 #: octoprint_pandabreath/templates/pandabreath_tab.jinja2:292
 #: octoprint_pandabreath/templates/pandabreath_tab.jinja2:483
 msgid "Custom"
 msgstr ""
 
-#: octoprint_pandabreath/static/js/pandabreath.js:691
+#: octoprint_pandabreath/static/js/pandabreath.js:695
 msgid "connected / idle"
 msgstr ""
 
-#: octoprint_pandabreath/static/js/pandabreath.js:692
+#: octoprint_pandabreath/static/js/pandabreath.js:696
 msgid "unreachable / error"
 msgstr ""
 
-#: octoprint_pandabreath/static/js/pandabreath.js:706
+#: octoprint_pandabreath/static/js/pandabreath.js:727
 #: octoprint_pandabreath/templates/pandabreath_tab.jinja2:103
 msgid "OFF"
 msgstr ""
 
-#: octoprint_pandabreath/static/js/pandabreath.js:707
+#: octoprint_pandabreath/static/js/pandabreath.js:728
 msgid "HEATING"
 msgstr ""
 
-#: octoprint_pandabreath/static/js/pandabreath.js:708
+#: octoprint_pandabreath/static/js/pandabreath.js:729
 msgid "ON (idle)"
 msgstr ""
 
-#: octoprint_pandabreath/static/js/pandabreath.js:916
+#: octoprint_pandabreath/static/js/pandabreath.js:934
 msgid "Delete "
 msgstr ""
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1116
+#: octoprint_pandabreath/static/js/pandabreath.js:1134
 msgid "Request failed"
 msgstr ""
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1206
+#: octoprint_pandabreath/static/js/pandabreath.js:1224
 msgid "Enter a preset name first."
 msgstr ""
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1215
+#: octoprint_pandabreath/static/js/pandabreath.js:1233
 msgid "Preset name may use letters, digits, spaces, '-' and '_' (max 32 chars)."
 msgstr ""
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1234
+#: octoprint_pandabreath/static/js/pandabreath.js:1252
 #: octoprint_pandabreath/templates/pandabreath_tab.jinja2:315
 msgid "Delete preset"
 msgstr ""
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1432
+#: octoprint_pandabreath/static/js/pandabreath.js:1403
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:396
+msgid ""
+"Drying is disabled while the printer is running a job, heating or still "
+"hot — the chamber is needed for printing, not filament drying."
+msgstr ""
+
+#: octoprint_pandabreath/static/js/pandabreath.js:1409
+msgid "Turn Power on in the Chamber tab to start drying."
+msgstr ""
+
+#: octoprint_pandabreath/static/js/pandabreath.js:1411
+msgid "Reading the settings back from the Panda Breath…"
+msgstr ""
+
+#: octoprint_pandabreath/static/js/pandabreath.js:1468
 msgid "Printer scan triggered — refresh in a few seconds."
 msgstr ""
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1453
+#: octoprint_pandabreath/static/js/pandabreath.js:1489
 msgid ""
 "Forcing a reconnect — sidebar will blip offline briefly while a fresh "
 "snapshot is pulled."
 msgstr ""
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1476
+#: octoprint_pandabreath/static/js/pandabreath.js:1512
 msgid "Delete all persistent frame logs?"
 msgstr ""
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1492
+#: octoprint_pandabreath/static/js/pandabreath.js:1528
 msgid "Deleted "
 msgstr ""
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1494
+#: octoprint_pandabreath/static/js/pandabreath.js:1530
 msgid " frame log file(s)."
 msgstr ""
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1501
+#: octoprint_pandabreath/static/js/pandabreath.js:1537
 msgid "Delete failed"
 msgstr ""
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1512
+#: octoprint_pandabreath/static/js/pandabreath.js:1548
 #: octoprint_pandabreath/templates/pandabreath_settings.jinja2:371
 msgid "no log files"
 msgstr ""
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1514
+#: octoprint_pandabreath/static/js/pandabreath.js:1550
 msgid " file(s)"
 msgstr ""
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1575
+#: octoprint_pandabreath/static/js/pandabreath.js:1611
 msgid "Chamber temperature"
 msgstr ""
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1581
+#: octoprint_pandabreath/static/js/pandabreath.js:1617
 msgid "Chamber target"
 msgstr ""
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1621
+#: octoprint_pandabreath/static/js/pandabreath.js:1657
 msgid "min"
 msgstr ""
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1658
+#: octoprint_pandabreath/static/js/pandabreath.js:1694
 msgid ""
 "Trigger Panda Breath emergency stop?\n"
 "\n"
@@ -242,23 +257,25 @@ msgid ""
 "on its own."
 msgstr ""
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1669
+#: octoprint_pandabreath/static/js/pandabreath.js:1705
 msgid "Emergency stop sent."
 msgstr ""
 
 #: octoprint_pandabreath/templates/pandabreath_navbar.jinja2:3
 #: octoprint_pandabreath/templates/pandabreath_sidebar.jinja2:111
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:557
 msgid "Panda Breath emergency stop"
 msgstr ""
 
 #: octoprint_pandabreath/templates/pandabreath_navbar.jinja2:6
 #: octoprint_pandabreath/templates/pandabreath_sidebar.jinja2:114
 #: octoprint_pandabreath/templates/pandabreath_tab.jinja2:259
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:560
 msgid "E-STOP"
 msgstr ""
 
 #: octoprint_pandabreath/templates/pandabreath_settings.jinja2:14
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:657
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:662
 msgid "Version"
 msgstr ""
 
@@ -542,7 +559,7 @@ msgid "Password"
 msgstr ""
 
 #: octoprint_pandabreath/templates/pandabreath_settings.jinja2:292
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:704
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:709
 msgid "Base topic"
 msgstr ""
 
@@ -606,7 +623,7 @@ msgid "days"
 msgstr ""
 
 #: octoprint_pandabreath/templates/pandabreath_settings.jinja2:352
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:654
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:659
 msgid "Firmware"
 msgstr ""
 
@@ -787,7 +804,7 @@ msgid "Live status"
 msgstr ""
 
 #: octoprint_pandabreath/templates/pandabreath_tab.jinja2:58
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:580
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:585
 msgid "Paired printer"
 msgstr ""
 
@@ -1040,14 +1057,8 @@ msgstr ""
 
 #: octoprint_pandabreath/templates/pandabreath_tab.jinja2:391
 #: octoprint_pandabreath/templates/pandabreath_tab.jinja2:539
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:569
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:574
 msgid "Stop drying"
-msgstr ""
-
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:396
-msgid ""
-"Drying is disabled while the printer is running a job, heating or still "
-"hot — the chamber is needed for printing, not filament drying."
 msgstr ""
 
 #: octoprint_pandabreath/templates/pandabreath_tab.jinja2:400
@@ -1102,181 +1113,177 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:544
-msgid "Turn Power on in the Chamber tab to start drying."
-msgstr ""
-
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:552
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:550
 msgid "Drying is still prepared/active. Stop drying now, or keep going?"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:561
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:566
 msgid "Confirm & lock"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:567
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:572
 msgid "Keep going"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:583
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:588
 msgid "Endpoint"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:587
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:592
 msgid "Reachability"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:591
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:596
 msgid "Scan status"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:598
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:603
 msgid "Scan list"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:603
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:608
 msgid "Name"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:604
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:609
 msgid "IP"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:605
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:610
 msgid "Port"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:618
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:623
 msgid "Panda Breath network"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:621
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:626
 msgid "Hostname"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:625
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:630
 msgid "LAN IP"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:629
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:634
 msgid "WiFi SSID"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:633
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:638
 msgid "STA state"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:637
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:642
 msgid "Access point"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:641
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:646
 msgid "AP SSID"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:645
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:650
 msgid "AP IP"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:673
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:678
 msgid "Language"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:677
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:682
 msgid "Printer type"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:683
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:688
 msgid "MQTT"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:686
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:691
 msgid "Firmware support"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:693
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:698
 msgid "Bridge"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:700
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:705
 msgid "Configured broker"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:710
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:715
 msgid "Device broker"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:718
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:723
 msgid "Recent device responses"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:719
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:724
 msgid "Command acknowledgements from the Panda Breath (set_hostname, scan, etc.)."
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:723
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:728
 msgid "Time"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:724
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:729
 msgid "Type"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:725
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:730
 msgid "Result"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:749
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:754
 msgid "Recent frames"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:750
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:755
 msgid "Live ring buffer of WebSocket frames exchanged with the device."
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:761
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:766
 msgid "No frames yet."
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:763
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:768
 msgid "Persistent frame log"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:765
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:770
 msgid ""
 "Disabled — enable \"Persist WS frames to disk\" in plugin settings to "
 "capture long sessions."
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:769
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:774
 msgid "Files in"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:775
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:780
 msgid "File"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:776
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:781
 msgid "Size"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:777
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:782
 msgid "Modified"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:790
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:795
 msgid "Download"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:792
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:797
 msgid "Delete"
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:798
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:803
 msgid "No log files yet — frames will land here on the next received status."
 msgstr ""
 
-#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:801
+#: octoprint_pandabreath/templates/pandabreath_tab.jinja2:806
 msgid "Refresh"
 msgstr ""
 

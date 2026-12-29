@@ -217,3 +217,27 @@ test("the power state tells heating from idle in every mode", () => {
     assert.equal(state({mode: "dry", is_running: false}), "ON (idle)");
     assert.equal(state({mode: "dry", is_running: true}), "HEATING");
 });
+
+test("arming the interlock does not reconnect the device", () => {
+    const page = build({mode: "dry"});
+    page.model.prepareDrying();
+    page.model.prepareDryingParkedConfirmed(true);
+    page.model.confirmPrepareDrying();
+
+    assert.deepEqual(page.commands, [["prepare_drying", {}]]);
+    assert.equal(page.model.reconnectPending(), false);
+    assert.equal(page.model.canStartDrying(), true);
+    assert.equal(page.model.startDryingHint(), "");
+});
+
+test("the hint names the real reason why drying cannot start", () => {
+    const off = build({mode: "dry", heater_on: false});
+    assert.match(off.model.startDryingHint(), /^Turn Power on/);
+
+    const pending = build({mode: "dry"});
+    pending.model.selectPresetPla();
+    assert.match(pending.model.startDryingHint(), /^Reading the settings back/);
+
+    const hot = build({mode: "dry"}, 55);
+    assert.match(hot.model.startDryingHint(), /still hot/);
+});

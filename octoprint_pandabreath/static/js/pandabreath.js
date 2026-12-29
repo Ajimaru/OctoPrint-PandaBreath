@@ -1341,7 +1341,9 @@ $(function () {
         /** Arm the drying interlock once the checklist is complete and bed and hotends are cold. */
         self.confirmPrepareDrying = function () {
             if (!self.prepareDryingCanConfirm()) return;
-            post("prepare_drying", {}, {autoRefresh: true});
+            // Only a flag of the plugin. Nothing is sent to the device, so
+            // there is nothing to reload from it either.
+            post("prepare_drying");
             self.prepareDryingModalArmed(true);
         };
         /**
@@ -1358,7 +1360,7 @@ $(function () {
          */
         self.stopDryingAndClose = function () {
             post("stop_drying", {}, {autoRefresh: true});
-            post("cancel_prepare_drying", {}, {autoRefresh: true});
+            post("cancel_prepare_drying");
             self.prepareDryingAskCloseConfirm(false);
             self.prepareDryingModalArmed(false);
             $("#pandabreath_prepare_drying_modal").modal("hide");
@@ -1392,6 +1394,22 @@ $(function () {
                 self.mode() === "dry" &&
                 !!self.heaterOn()
             );
+        });
+        // Why Start drying is not available yet, empty when it is or when
+        // the reason is shown elsewhere (lock, printer link).
+        self.startDryingHint = ko.pureComputed(function () {
+            if (self.dryingActive() || self.canStartDrying()) return "";
+            if (self.octoprintBusy())
+                return gettext(
+                    "Drying is disabled while the printer is running a job, heating " +
+                        "or still hot — the chamber is needed for printing, not " +
+                        "filament drying."
+                );
+            if (!self.heaterOn())
+                return gettext("Turn Power on in the Chamber tab to start drying.");
+            if (self.reconnectPending())
+                return gettext("Reading the settings back from the Panda Breath…");
+            return "";
         });
         self.canStopDrying = ko.pureComputed(function () {
             return self.controlsEnabled() && self.dryingActive();
