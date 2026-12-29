@@ -168,3 +168,36 @@ test("refreshing the settings drops unsent edits", () => {
 
     assert.equal(page.model.targetInput(), 40);
 });
+
+test("drying waits until the heaters of the printer are off and cold", () => {
+    const {model, printer} = build({mode: "dry"}, 25);
+    const tool = printer.tools()[0];
+    const look = () => [
+        model.prepareDryingBedOk(),
+        model.prepareDryingToolsOk(),
+        model.canPrepareDrying()
+    ];
+    assert.deepEqual(look(), [true, true, true]);
+
+    printer.bedTemp.actual(60);
+    assert.deepEqual(look(), [false, true, false]);
+    printer.bedTemp.actual(25);
+    printer.bedTemp.target(60);
+    assert.deepEqual(look(), [false, true, false]);
+
+    printer.bedTemp.target(0);
+    tool.actual(180);
+    assert.deepEqual(look(), [true, false, false]);
+
+    // Without a connection OctoPrint keeps showing the last values.
+    printer.isOperational(false);
+    assert.deepEqual(look(), [true, true, true]);
+});
+
+test("a bed warmed by the dry cycle does not count as a hot printer", () => {
+    const page = build({mode: "dry"}, 55);
+    assert.equal(page.model.dryingBlockedByPrinter(), true);
+
+    page.model.applyState({...page.device, is_running: true, drying_locked: true});
+    assert.equal(page.model.dryingBlockedByPrinter(), false);
+});

@@ -11,6 +11,9 @@ it needs a live OctoPrint harness, but the interlock is pure duck-typed
 logic over ``self._printer`` and a stubbed Flask, so it is testable here.
 """
 
+from pathlib import Path
+
+import octoprint
 import pytest
 
 from octoprint_pandabreath import PandabreathPlugin
@@ -207,3 +210,23 @@ def test_gcode_hook_effective_fails_open_on_error():
             raise RuntimeError("boom")
 
     assert _plugin(RaisingConnectionState())._gcode_hook_effective() is True
+
+
+@pytest.mark.skipif(
+    getattr(octoprint, "__file__", None) is None, reason="needs OctoPrint"
+)
+@pytest.mark.parametrize(
+    "line",
+    [
+        "self.isOperational = ko.observable(",
+        "self.bedTemp = self._createToolEntry()",
+        "self.tools = ko.observableArray(",
+        "actual: ko.observable(",
+        "target: ko.observable(",
+    ],
+)
+def test_octoprint_has_the_temperatures_the_tab_reads(line):
+    """tests/js imitates this view model; the imitation must match the original."""
+    folder = Path(octoprint.__file__).parent / "static/js/app/viewmodels"
+
+    assert line in (folder / "temperature.js").read_text(encoding="utf-8")

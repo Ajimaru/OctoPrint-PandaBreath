@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OctoPrint-PandaBreath 0.3.1\n"
 "Report-Msgid-Bugs-To: i18n@octoprint.org\n"
-"POT-Creation-Date: 2026-12-26 17:19+0100\n"
+"POT-Creation-Date: 2026-12-29 10:19+0100\n"
 "PO-Revision-Date: 2026-06-03 20:12+0200\n"
 "Last-Translator: Ajimaru\n"
 "Language: de\n"
@@ -43,7 +43,7 @@ msgstr "Kammerverriegelung verwalten"
 msgid "Allows locking/unlocking the safety interlock."
 msgstr "Ermöglicht das Ver-/Entriegeln der Sicherheitsverriegelung."
 
-#: octoprint_pandabreath/static/js/pandabreath.js:150
+#: octoprint_pandabreath/static/js/pandabreath.js:159
 #, python-format
 msgid ""
 "Firmware %(version)s is out but not compatible: it drops the Web UI, Home"
@@ -54,150 +54,150 @@ msgstr ""
 "Home Assistant und Klipper-Anbindung kann sich dieses Plugin nicht mit "
 "ihr verbinden. Bleib bei der V1.x-Firmware."
 
-#: octoprint_pandabreath/static/js/pandabreath.js:166
+#: octoprint_pandabreath/static/js/pandabreath.js:175
 #: octoprint_pandabreath/templates/pandabreath_settings.jinja2:355
 msgid "not reported"
 msgstr "nicht gemeldet"
 
-#: octoprint_pandabreath/static/js/pandabreath.js:200
+#: octoprint_pandabreath/static/js/pandabreath.js:209
 #: octoprint_pandabreath/templates/pandabreath_tab.jinja2:665
 msgid " available"
 msgstr " verfügbar"
 
-#: octoprint_pandabreath/static/js/pandabreath.js:301
+#: octoprint_pandabreath/static/js/pandabreath.js:310
 msgid "waiting for device status"
 msgstr "warte auf Gerätestatus"
 
-#: octoprint_pandabreath/static/js/pandabreath.js:303
+#: octoprint_pandabreath/static/js/pandabreath.js:312
 msgid "supported"
 msgstr "unterstützt"
 
-#: octoprint_pandabreath/static/js/pandabreath.js:304
+#: octoprint_pandabreath/static/js/pandabreath.js:313
 msgid "requires firmware V1.0.4+"
 msgstr "erfordert Firmware V1.0.4+"
 
-#: octoprint_pandabreath/static/js/pandabreath.js:307
+#: octoprint_pandabreath/static/js/pandabreath.js:316
 msgid "disabled"
 msgstr "deaktiviert"
 
-#: octoprint_pandabreath/static/js/pandabreath.js:308
+#: octoprint_pandabreath/static/js/pandabreath.js:317
 msgid "active"
 msgstr "aktiv"
 
-#: octoprint_pandabreath/static/js/pandabreath.js:308
+#: octoprint_pandabreath/static/js/pandabreath.js:317
 msgid "enabled, waiting"
 msgstr "aktiviert, wartet"
 
-#: octoprint_pandabreath/static/js/pandabreath.js:379
+#: octoprint_pandabreath/static/js/pandabreath.js:388
 msgid "on"
 msgstr "ein"
 
-#: octoprint_pandabreath/static/js/pandabreath.js:379
+#: octoprint_pandabreath/static/js/pandabreath.js:388
 msgid "off"
 msgstr "Aus"
 
-#: octoprint_pandabreath/static/js/pandabreath.js:397
+#: octoprint_pandabreath/static/js/pandabreath.js:406
 #: octoprint_pandabreath/templates/pandabreath_settings.jinja2:91
 #: octoprint_pandabreath/templates/pandabreath_sidebar.jinja2:28
 msgid "not bound"
 msgstr "nicht gebunden"
 
-#: octoprint_pandabreath/static/js/pandabreath.js:416
-#: octoprint_pandabreath/static/js/pandabreath.js:433
+#: octoprint_pandabreath/static/js/pandabreath.js:425
+#: octoprint_pandabreath/static/js/pandabreath.js:442
 msgid "unknown"
 msgstr "unbekannt"
 
-#: octoprint_pandabreath/static/js/pandabreath.js:417
-#: octoprint_pandabreath/static/js/pandabreath.js:435
-#: octoprint_pandabreath/static/js/pandabreath.js:682
+#: octoprint_pandabreath/static/js/pandabreath.js:426
+#: octoprint_pandabreath/static/js/pandabreath.js:444
+#: octoprint_pandabreath/static/js/pandabreath.js:690
 msgid "binding"
 msgstr "wird gebunden"
 
-#: octoprint_pandabreath/static/js/pandabreath.js:418
+#: octoprint_pandabreath/static/js/pandabreath.js:427
 msgid "bound"
 msgstr "gebunden"
 
-#: octoprint_pandabreath/static/js/pandabreath.js:419
-#: octoprint_pandabreath/static/js/pandabreath.js:436
+#: octoprint_pandabreath/static/js/pandabreath.js:428
+#: octoprint_pandabreath/static/js/pandabreath.js:445
 msgid "unreachable"
 msgstr "nicht erreichbar"
 
-#: octoprint_pandabreath/static/js/pandabreath.js:420
-#: octoprint_pandabreath/static/js/pandabreath.js:437
+#: octoprint_pandabreath/static/js/pandabreath.js:429
+#: octoprint_pandabreath/static/js/pandabreath.js:446
 msgid "state "
 msgstr "Zustand "
 
-#: octoprint_pandabreath/static/js/pandabreath.js:434
+#: octoprint_pandabreath/static/js/pandabreath.js:443
 msgid "reachable"
 msgstr "erreichbar"
 
-#: octoprint_pandabreath/static/js/pandabreath.js:455
+#: octoprint_pandabreath/static/js/pandabreath.js:464
 msgid "idle"
 msgstr "inaktiv"
 
-#: octoprint_pandabreath/static/js/pandabreath.js:456
+#: octoprint_pandabreath/static/js/pandabreath.js:465
 msgid "scanning…"
 msgstr "suche…"
 
-#: octoprint_pandabreath/static/js/pandabreath.js:457
+#: octoprint_pandabreath/static/js/pandabreath.js:466
 msgid "complete"
 msgstr "abgeschlossen"
 
-#: octoprint_pandabreath/static/js/pandabreath.js:489
+#: octoprint_pandabreath/static/js/pandabreath.js:498
 #: octoprint_pandabreath/templates/pandabreath_tab.jinja2:292
 #: octoprint_pandabreath/templates/pandabreath_tab.jinja2:483
 msgid "Custom"
 msgstr "Benutzerdefiniert"
 
-#: octoprint_pandabreath/static/js/pandabreath.js:683
+#: octoprint_pandabreath/static/js/pandabreath.js:691
 msgid "connected / idle"
 msgstr "verbunden / inaktiv"
 
-#: octoprint_pandabreath/static/js/pandabreath.js:684
+#: octoprint_pandabreath/static/js/pandabreath.js:692
 msgid "unreachable / error"
 msgstr "nicht erreichbar / Fehler"
 
-#: octoprint_pandabreath/static/js/pandabreath.js:698
+#: octoprint_pandabreath/static/js/pandabreath.js:706
 #: octoprint_pandabreath/templates/pandabreath_tab.jinja2:103
 msgid "OFF"
 msgstr "AUS"
 
-#: octoprint_pandabreath/static/js/pandabreath.js:699
+#: octoprint_pandabreath/static/js/pandabreath.js:707
 msgid "HEATING"
 msgstr "HEIZT"
 
-#: octoprint_pandabreath/static/js/pandabreath.js:700
+#: octoprint_pandabreath/static/js/pandabreath.js:708
 msgid "ON (idle)"
 msgstr "EIN (inaktiv)"
 
-#: octoprint_pandabreath/static/js/pandabreath.js:943
+#: octoprint_pandabreath/static/js/pandabreath.js:916
 msgid "Delete "
 msgstr "Löschen "
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1167
+#: octoprint_pandabreath/static/js/pandabreath.js:1116
 msgid "Request failed"
 msgstr "Anfrage fehlgeschlagen"
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1253
+#: octoprint_pandabreath/static/js/pandabreath.js:1206
 msgid "Enter a preset name first."
 msgstr "Gib zuerst einen Namen für die Voreinstellung ein."
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1262
+#: octoprint_pandabreath/static/js/pandabreath.js:1215
 msgid "Preset name may use letters, digits, spaces, '-' and '_' (max 32 chars)."
 msgstr ""
 "Der Name darf Buchstaben, Ziffern, Leerzeichen, '-' und '_' enthalten "
 "(max. 32 Zeichen)."
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1281
+#: octoprint_pandabreath/static/js/pandabreath.js:1234
 #: octoprint_pandabreath/templates/pandabreath_tab.jinja2:315
 msgid "Delete preset"
 msgstr "Voreinstellung löschen"
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1472
+#: octoprint_pandabreath/static/js/pandabreath.js:1432
 msgid "Printer scan triggered — refresh in a few seconds."
 msgstr "Druckersuche ausgelöst — in wenigen Sekunden aktualisieren."
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1487
+#: octoprint_pandabreath/static/js/pandabreath.js:1453
 msgid ""
 "Forcing a reconnect — sidebar will blip offline briefly while a fresh "
 "snapshot is pulled."
@@ -205,44 +205,44 @@ msgstr ""
 "Erzwingt eine Neuverbindung — die Sidebar zeigt kurz „offline“, während "
 "ein frischer Status abgerufen wird."
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1510
+#: octoprint_pandabreath/static/js/pandabreath.js:1476
 msgid "Delete all persistent frame logs?"
 msgstr "Alle persistenten Frame-Protokolle löschen?"
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1526
+#: octoprint_pandabreath/static/js/pandabreath.js:1492
 msgid "Deleted "
 msgstr "Gelöscht "
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1528
+#: octoprint_pandabreath/static/js/pandabreath.js:1494
 msgid " frame log file(s)."
 msgstr " Frame-Protokolldatei(en)."
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1535
+#: octoprint_pandabreath/static/js/pandabreath.js:1501
 msgid "Delete failed"
 msgstr "Löschen fehlgeschlagen"
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1546
+#: octoprint_pandabreath/static/js/pandabreath.js:1512
 #: octoprint_pandabreath/templates/pandabreath_settings.jinja2:371
 msgid "no log files"
 msgstr "keine Protokolldateien"
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1548
+#: octoprint_pandabreath/static/js/pandabreath.js:1514
 msgid " file(s)"
 msgstr " Datei(en)"
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1609
+#: octoprint_pandabreath/static/js/pandabreath.js:1575
 msgid "Chamber temperature"
 msgstr "Kammertemperatur"
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1615
+#: octoprint_pandabreath/static/js/pandabreath.js:1581
 msgid "Chamber target"
 msgstr "Kammer-Zieltemperatur"
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1655
+#: octoprint_pandabreath/static/js/pandabreath.js:1621
 msgid "min"
 msgstr "Min"
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1692
+#: octoprint_pandabreath/static/js/pandabreath.js:1658
 msgid ""
 "Trigger Panda Breath emergency stop?\n"
 "\n"
@@ -256,7 +256,7 @@ msgstr ""
 "Sicherheitsverriegelung — auch im Nur-Beobachten-Modus. Die Panda-Breath-"
 "Firmware stoppt einen laufenden Trocknungszyklus von selbst."
 
-#: octoprint_pandabreath/static/js/pandabreath.js:1703
+#: octoprint_pandabreath/static/js/pandabreath.js:1669
 msgid "Emergency stop sent."
 msgstr "Notausschalter ausgelöst."
 
@@ -905,12 +905,12 @@ msgstr "Trocknen"
 
 #: octoprint_pandabreath/templates/pandabreath_tab.jinja2:143
 msgid ""
-"Dry mode is disabled while the printer is running a job or heating — the "
-"chamber is needed for printing, not filament drying."
+"Dry mode is disabled while the printer is running a job, heating or still"
+" hot — the chamber is needed for printing, not filament drying."
 msgstr ""
 "Der Trocken-Modus ist deaktiviert, während der Drucker einen Auftrag "
-"ausführt oder heizt — die Kammer wird zum Drucken benötigt, nicht zum "
-"Filament-Trocknen."
+"ausführt, heizt oder noch heiß ist — die Kammer wird zum Drucken "
+"benötigt, nicht zum Filament-Trocknen."
 
 #: octoprint_pandabreath/templates/pandabreath_tab.jinja2:160
 #: octoprint_pandabreath/templates/pandabreath_tab.jinja2:185
@@ -1155,12 +1155,12 @@ msgstr "Trocknung stoppen"
 
 #: octoprint_pandabreath/templates/pandabreath_tab.jinja2:396
 msgid ""
-"Drying is disabled while the printer is running a job or heating — the "
-"chamber is needed for printing, not filament drying."
+"Drying is disabled while the printer is running a job, heating or still "
+"hot — the chamber is needed for printing, not filament drying."
 msgstr ""
-"Die Trocknung ist deaktiviert, während der Drucker einen Auftrag ausführt"
-" oder heizt — die Kammer wird zum Drucken benötigt, nicht zum Filament-"
-"Trocknen."
+"Die Trocknung ist deaktiviert, während der Drucker einen Auftrag "
+"ausführt, heizt oder noch heiß ist — die Kammer wird zum Drucken "
+"benötigt, nicht zum Filament-Trocknen."
 
 #: octoprint_pandabreath/templates/pandabreath_tab.jinja2:400
 msgid ""

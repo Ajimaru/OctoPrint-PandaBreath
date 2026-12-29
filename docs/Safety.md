@@ -83,8 +83,8 @@ interlock keeps those two uses from clashing in both directions.
    parks the bed and toolhead(s) in a position safe for the printer's own
    kinematics (the plugin cannot know that position itself; it varies by
    printer — e.g. bed lowered and toolheads parked vs. toolhead raised
-   clear of the bed) and confirms the paired printer's bed/hotend are
-   cold.
+   clear of the bed). The dialog itself checks that bed and hotend(s) of
+   the paired printer are off and below 50 °C.
 2. Confirming arms `drying_locked`. From then on, until the cycle is
    stopped or the mode is switched away from dry:
    - **Print starts are refused** via the `octoprint.printer.print.starting`

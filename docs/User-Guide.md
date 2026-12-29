@@ -156,9 +156,10 @@ countdown). **Lock**, **Unlock** and **E-STOP** sit at the bottom.
 
 Pick **PLA**, **PETG / ABS** or **Custom** (target 40–60 °C plus a timer), switch the chamber
 to dry mode and press **Prepare drying**. The dialog asks you to park the bed and toolhead
-and checks that bed and hotend are cold; confirming arms the
+and checks that bed and hotend are off and below 50 °C; confirming arms the
 [drying interlock](Safety.md#drying-interlock), which blocks print starts, heating and
 movement until the cycle stops. Custom target and timer can be saved as named presets.
+Dry mode is not available while the printer is running a job, heating or still hot.
 
 ### Emergency stop
 
@@ -264,8 +265,8 @@ table.
 #### Commands ignored over MQTT
 
 - **`MQTT dry command ignored — printer busy`**: dry-mode commands are
-  refused while the paired printer is running a job — the chamber is needed
-  for printing, not drying.
+  refused while the paired printer is running a job, heating or still hot —
+  the chamber is needed for printing, not drying.
 - **`refused emergency_stop over MQTT`**: emergency stop is intentionally not
   accepted over MQTT; use the WebSocket/UI path for safety-critical stops.
 - **`unknown MQTT command`**: the published command name is not recognised;

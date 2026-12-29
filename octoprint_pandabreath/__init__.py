@@ -833,7 +833,7 @@ class PandabreathPlugin(
                     {
                         "error": (
                             "Cannot start drying while the printer is "
-                            "running a job or heating."
+                            "running a job, heating or still hot."
                         )
                     }
                 ),

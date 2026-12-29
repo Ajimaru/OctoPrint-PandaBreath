@@ -31,75 +31,41 @@ $(function () {
         var PRINTER_HOT_THRESHOLD_C = 50.0;
 
         /**
-         * True if the paired printer's bed or any hotend has a target set or
-         * is still hot — mirrors the backend's _printer_is_heating(). The
-         * temperatureViewModel exposes a `temperatures` observable keyed by
-         * tool0/bed/... each with `actual`/`target` arrays (latest sample
-         * last); fall back to plain numbers defensively.
+         * True while OctoPrint knows the printer's temperatures. After a
+         * disconnect its view model keeps the last ones, which say nothing
+         * about the printer any more.
          *
-         * @param {*} series - Temperature series or plain number.
-         * @returns {number} Latest value.
+         * @returns {boolean} True while the printer is connected.
          */
-        var _latestTempSample = function (series) {
-            var v = ko.unwrap(series);
-            if (Array.isArray(v)) {
-                var last = v[v.length - 1];
-                // Samples are usually {x: time, y: value} pairs.
-                if (last && typeof last === "object") return last.y;
-                return last;
-            }
-            return v;
+        var printerTempsKnown = function () {
+            return !!self.octoprintTemps && !!self.octoprintTemps.isOperational();
         };
 
         /**
-         * True if any entry in a name-filtered subset of the paired
-         * printer's temperatures has a target set or is still hot.
-         * ``match`` receives the entry name (e.g. "bed", "tool0") and
-         * decides whether it counts towards this check.
+         * True if a heater of the paired printer has a target set or is
+         * still hot — the rule of the backend's _printer_is_heating().
          *
-         * @param {Function} match - Receives an entry name and returns true if it counts.
-         * @returns {boolean} True if a matching heater is set or hot.
+         * @param {Object} heater - Heater with `actual` and `target` observables.
+         * @returns {boolean} True if the heater is set or hot.
          */
-        var _anyHot = function (match) {
-            var tv = self.octoprintTemps;
-            if (!tv || !tv.temperatures) return false;
-            var temps = ko.unwrap(tv.temperatures) || {};
-            for (var name in temps) {
-                if (!Object.prototype.hasOwnProperty.call(temps, name)) continue;
-                if (!match(name)) continue;
-                var entry = temps[name];
-                if (!entry) continue;
-                var target = _latestTempSample(entry.target) || 0;
-                var actual = _latestTempSample(entry.actual) || 0;
-                if (target > 0 || actual >= PRINTER_HOT_THRESHOLD_C) {
-                    return true;
-                }
-            }
-            return false;
+        var isHot = function (heater) {
+            return heater.target() > 0 || heater.actual() >= PRINTER_HOT_THRESHOLD_C;
         };
 
-        // True if the paired printer's bed or any hotend has a target set or
-        // is still hot — mirrors the backend's _printer_is_heating(). The
-        // temperatureViewModel exposes a `temperatures` observable keyed by
-        // tool0/bed/... each with `actual`/`target` arrays (latest sample
-        // last); fall back to plain numbers defensively.
-        self.octoprintHeating = ko.pureComputed(function () {
-            return _anyHot(function (name) {
-                return name !== "chamber"; // Panda chamber, not printer
-            });
-        });
-
-        // Split out for the Prepare-Drying confirmation dialog, which asks
-        // the operator to confirm bed and toolhead(s) are cold separately.
+        // These read the observables behind OctoPrint's temperature table.
+        // The `temperatures` next to them is a plain object with the samples
+        // of the graph: Knockout cannot tell when a new one arrives.
+        //
+        // Bed and hotend(s) apart, because the Prepare-Drying dialog asks
+        // the operator to confirm that each is cold.
         self.octoprintBedHot = ko.pureComputed(function () {
-            return _anyHot(function (name) {
-                return name === "bed";
-            });
+            return printerTempsKnown() && isHot(self.octoprintTemps.bedTemp);
         });
         self.octoprintToolsHot = ko.pureComputed(function () {
-            return _anyHot(function (name) {
-                return name.indexOf("tool") === 0;
-            });
+            return printerTempsKnown() && self.octoprintTemps.tools().some(isHot);
+        });
+        self.octoprintHeating = ko.pureComputed(function () {
+            return self.octoprintBedHot() || self.octoprintToolsHot();
         });
 
         // True while the paired OctoPrint printer is running a job OR
@@ -1411,6 +1377,11 @@ $(function () {
         });
         self.canStopDrying = ko.pureComputed(function () {
             return self.controlsEnabled() && self.dryingActive();
+        });
+        // Explains why drying is not offered. Not during a dry cycle: that
+        // warms the bed of the printer as well.
+        self.dryingBlockedByPrinter = ko.pureComputed(function () {
+            return self.octoprintBusy() && !self.dryingLocked() && !self.dryingActive();
         });
         // "Prepare Drying" opens the modal — offered in dry-mode while the
         // printer isn't busy. Stays enabled once already prepared/active so
