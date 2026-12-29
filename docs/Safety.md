@@ -35,6 +35,8 @@ to allow write control.
 The safety lock is a single internal flag that, when engaged, **forces the
 heater off and blocks power-on**. It can be triggered for five distinct
 reasons. Turning the heater **off** is always allowed regardless of the lock.
+Without the heater a running dry cycle ends as well; start it again once the lock
+is released and the power is back on.
 
 | Reason (`last_safety_reason`) | Trigger                                    | Releases                              |
 | ----------------------------- | ------------------------------------------ | ------------------------------------- |

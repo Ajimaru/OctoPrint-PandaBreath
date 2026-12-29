@@ -466,8 +466,7 @@ class ChamberController:  # pylint: disable=too-many-instance-attributes
         with self._lock:
             self._locked = True
             self._last_safety_reason = reason
-            self._heater_on = False
-            self._is_running = False
+            self._set_heater_on(False)
         # Bypass the observe-only suppression: heater_off is on the
         # observe-safe whitelist so the safety frame always reaches the
         # device, even when normal write traffic is suppressed.
@@ -671,7 +670,7 @@ class ChamberController:  # pylint: disable=too-many-instance-attributes
                 except (TypeError, ValueError):
                     pass
             if heater_on is not None:
-                self._heater_on = bool(heater_on)
+                self._set_heater_on(heater_on)
             # Sync mode + target from the device snapshot. Without this
             # the controller's internal state drifts from the device on
             # startup (default mode=auto) or when the user changes the
@@ -694,8 +693,9 @@ class ChamberController:  # pylint: disable=too-many-instance-attributes
             # in a post-reconnect snapshot the plugin doesn't force on
             # start/stop. So the plugin owns this flag itself: set
             # optimistically in start_drying/stop_drying and cleared when the
-            # extrapolated countdown reaches zero (below). Honouring the
-            # device value would clobber that within seconds.
+            # heater goes off or the extrapolated countdown reaches zero
+            # (below). Honouring the device value would clobber that within
+            # seconds.
             for key in (
                 "fw_version",
                 "dry_target",
@@ -781,6 +781,17 @@ class ChamberController:  # pylint: disable=too-many-instance-attributes
         self._check_printer_link()
 
     # ---- internals --------------------------------------------------
+
+    def _set_heater_on(self, on):
+        """
+        Take over the heater power. Call with ``self._lock`` held.
+
+        Power off also ends a dry cycle. The firmware does that on its own but
+        does not report it, so the plugin's flag has to go as well.
+        """
+        self._heater_on = bool(on)
+        if not on:
+            self._is_running = False
 
     def _set_printer_state(self, state):
         """Take over the reported printer link state, noting when a link goes down."""
@@ -875,7 +886,7 @@ class ChamberController:  # pylint: disable=too-many-instance-attributes
         installed, falling back to the WebSocket.
         """
         with self._lock:
-            self._heater_on = bool(on)
+            self._set_heater_on(on)
         cmd = "heater_on" if on else "heater_off"
         if safety:
             self._adapter.send_command(cmd)

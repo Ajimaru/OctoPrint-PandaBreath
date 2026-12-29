@@ -261,7 +261,8 @@ Check `last_safety_reason` (shown in the status / diagnostics):
 | `printer link not bound` (`printer_link`)    | Printer never bound, or lost for 30 s     | Restore the printer link; auto-clears when bound           |
 | `EMERGENCY STOP triggered` (`estop`)         | Emergency stop pressed                    | **Unlock** when ready                                      |
 
-A lock that clears itself does not switch the heater on again. See
+A lock that clears itself does not switch the heater on again, and a dry cycle
+that it ended has to be started anew. See
 [Safety → Recovery checklist](Safety.md#recovery-checklist) for the full table.
 
 ### MQTT problems

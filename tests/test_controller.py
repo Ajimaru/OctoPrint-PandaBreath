@@ -303,6 +303,29 @@ def test_start_stop_drying(controller, adapter):
     assert adapter.command_names() == ["start_drying", "stop_drying"]
 
 
+@pytest.mark.parametrize(
+    "switch_off",
+    [
+        lambda c: c.set_heater(False),
+        lambda c: c.lock(),
+        lambda c: c.on_status({"printer_state": 4}),
+        lambda c: c.on_status({"chamber_temp": 80.0}),
+        lambda c: c.emergency_stop(),
+        lambda c: c.on_status({"heater_on": False}),
+    ],
+    ids=["power_off", "lock", "printer_link", "over_temp", "estop", "at_the_device"],
+)
+def test_switching_the_heater_off_ends_the_dry_cycle(controller, switch_off):
+    # The firmware ends the cycle with the power, but does not report that.
+    controller.set_mode(MODE_DRY)
+    controller.start_drying()
+    controller.on_status({"heater_on": True, "dry_remaining_s": 3600})
+    assert controller.is_drying() is True
+    switch_off(controller)
+    assert controller.is_drying() is False
+    assert controller.snapshot()["is_running"] is False
+
+
 # ---- drying interlock (prepare_drying / is_drying_locked) ---------------
 
 
