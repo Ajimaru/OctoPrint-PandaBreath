@@ -139,8 +139,8 @@
                              Dry by Panda Breath firmware V1.0.3 — button omitted. -->
                     </div>
                     <span class="help-block text-warning"
-                          data-bind="visible: octoprintBusy">
-                        {{ _("Dry mode is disabled while the printer is running a job or heating — the chamber is needed for printing, not filament drying.") }}
+                          data-bind="visible: dryingBlockedByPrinter">
+                        {{ _("Dry mode is disabled while the printer is running a job, heating or still hot — the chamber is needed for printing, not filament drying.") }}
                     </span>
                 </div>
                 <!-- Manual mode: just a target temperature -->
@@ -392,8 +392,8 @@
                             </button>
                         </div>
                         <span class="help-block text-warning"
-                              data-bind="visible: octoprintBusy">
-                            {{ _("Drying is disabled while the printer is running a job or heating — the chamber is needed for printing, not filament drying.") }}
+                              data-bind="visible: dryingBlockedByPrinter">
+                            {{ _("Drying is disabled while the printer is running a job, heating or still hot — the chamber is needed for printing, not filament drying.") }}
                         </span>
                         <span class="help-block"
                               data-bind="visible: !octoprintBusy() && !canPrepareDrying() && !dryingLocked()">
@@ -458,7 +458,7 @@
                     </label>
                     <p class="text-error" data-bind="visible: !gcodeHookEffective()">
                         <i class="fa fa-exclamation-triangle"></i>
-                        {{ _("This connection (e.g. Moonraker/Klipper) can't block heating/movement G-code — advisory only, not enforced.") }}
+                        {{ _("This connection (e.g. Moonraker/Klipper) can't block heating/movement G-code — advisory only, not enforced. A print started at the printer itself is cancelled, but its start routine may still run.") }}
                     </p>
                 </div>
                 <!-- Panel 2: preset + start/stop + countdown (post-confirm) -->
@@ -540,9 +540,7 @@
                             </button>
                         </div>
                         <span class="help-block"
-                              data-bind="visible: !canStartDrying() && !dryingActive()">
-                            {{ _("Turn Power on in the Chamber tab to start drying.") }}
-                        </span>
+                              data-bind="visible: startDryingHint, text: startDryingHint"></span>
                     </div>
                 </div>
                 <!-- Panel 3: close-confirmation ((x) while armed) -->
@@ -554,6 +552,13 @@
                 </div>
             </div>
             <div class="modal-footer">
+                <!-- The dialog covers the E-STOP buttons of the page -->
+                <button class="btn btn-danger pandabreath-estop-btn-solid pull-left"
+                        title="{{ _('Panda Breath emergency stop') }}"
+                        data-bind="click: confirmEmergencyStop">
+                    <i class="fa fa-wind"></i>
+                    {{ _("E-STOP") }}
+                </button>
                 <!-- Checklist footer -->
                 <div data-bind="visible: !prepareDryingModalArmed() && !prepareDryingAskCloseConfirm()">
                     <button class="btn btn-warning"

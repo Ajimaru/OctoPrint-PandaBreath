@@ -106,8 +106,8 @@ cannot handle them):
 | `M141 S<temp>` | Set chamber temperature          | Switches to **auto** mode, sets the target to `<temp>`                       |
 | `M191 S<temp>` | Set chamber temperature and wait | Same re-targeting; the wait semantics are handled by the slicer/printer side |
 
-Both commands are **swallowed** after handling, so they are not forwarded to
-the printer. The `S` value is parsed as a float; the resulting target is
+Neither command is forwarded to the printer, which gets a harmless `M105`
+(temperature report) instead. The `S` value is parsed as a float; the resulting target is
 still subject to `max_temp` and the device limits.
 
 > [!WARNING]
@@ -117,9 +117,11 @@ still subject to `max_temp` and the device limits.
 
 This same `gcode.queuing` hook also enforces the printer-side half of the
 [drying interlock](Safety.md#drying-interlock): once armed, `M104`/`M109`/
-`M140`/`M190` (heating) and `G28`/`G0`/`G1` (movement/homing) are swallowed
-regardless of `gcode_integration`'s setting. This only applies while
-OctoPrint's built-in **serial** connector is active — see the interlock's
-own warning for connectors (e.g. Moonraker/Klipper) that bypass this hook.
+`M140`/`M190` (heating), `G28`/`G0`/`G1` (movement/homing) and
+`M141`/`M191` (chamber) are replaced by `M105` regardless of
+`gcode_integration`'s setting. Switching a heater off (`S0`) always works. This
+only applies while OctoPrint's built-in **serial** connector is active — see the
+interlock's own warning for connectors (e.g. Moonraker/Klipper) that bypass this
+hook.
 
 The HTTP API and its commands are documented in the [Development Guide](Development-Guide.md#http-api).

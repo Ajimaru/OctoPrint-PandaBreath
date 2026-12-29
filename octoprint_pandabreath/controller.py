@@ -352,6 +352,18 @@ class ChamberController:  # pylint: disable=too-many-instance-attributes
         with self._lock:
             return self._mode == MODE_DRY and self._drying_prepared
 
+    def is_drying(self):
+        """
+        True while the chamber belongs to the filament.
+
+        That is with the interlock armed, or during a dry cycle that was
+        started without it (over MQTT or the API).
+        """
+        with self._lock:
+            return self._mode == MODE_DRY and bool(
+                self._drying_prepared or self._is_running
+            )
+
     def prepare_drying(self):
         """
         Arm the drying interlock after the operator has parked the printer.

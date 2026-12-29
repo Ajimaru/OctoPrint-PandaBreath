@@ -84,13 +84,28 @@ def _install_octoprint_stubs():
         access.permissions = perms
 
         events = _module("octoprint.events")
-        events.Events = type("Events", (object,), {})
+        # The names and values on_event compares against.
+        events.Events = type(
+            "Events",
+            (object,),
+            {
+                "PRINT_STARTED": "PrintStarted",
+                "PRINT_DONE": "PrintDone",
+                "PRINT_FAILED": "PrintFailed",
+                "PRINT_CANCELLED": "PrintCancelled",
+                "PRINTER_STATE_CHANGED": "PrinterStateChanged",
+            },
+        )
+
+        settings = _module("octoprint.settings")
+        settings.valid_boolean_trues = (True, "true", "yes", "y", "1", 1)
 
         util = _module("octoprint.util")
         util.RepeatedTimer = type("RepeatedTimer", (object,), {})
         octoprint.util = util
         octoprint.access = access
         octoprint.events = events
+        octoprint.settings = settings
 
 
 _install_octoprint_stubs()

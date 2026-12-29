@@ -41,13 +41,13 @@ CI runs the tests on OctoPrint 1.x and 2.x with every supported Python version (
 
 | Path                                   | Responsibility                                                                                  |
 | -------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `octoprint_pandabreath/__init__.py`    | Plugin: settings, permissions, SimpleAPI, events, G-code and print-start hooks, watchdog.       |
+| `octoprint_pandabreath/__init__.py`    | Plugin: settings, permissions, SimpleAPI, events, G-code and API-request hooks, watchdog.       |
 | `octoprint_pandabreath/controller.py`  | `ChamberController`: UI snapshot, command dispatcher, device limits, safety locks.              |
 | `octoprint_pandabreath/protocol.py`    | `PandaProtocolAdapter`: WebSocket transport (client or server mode), bind, polling, frame parsing. |
 | `octoprint_pandabreath/mqtt_bridge.py` | Optional MQTT bridge for firmware V1.0.4+.                                                      |
 | `octoprint_pandabreath/frame_log.py`   | Persistent JSONL frame log with retention.                                                      |
 | `octoprint_pandabreath/static/js/`     | View model for tab, sidebar, navbar E-stop and settings.                                        |
-| `tests/`                               | pytest suite: controller, protocol, MQTT bridge, presets, drying interlock, frame log.           |
+| `tests/`                               | pytest suite: controller, protocol, MQTT bridge, presets, drying interlock, frame log. `tests/js`: view model, `node --test tests/js/*.test.js`. |
 | `licenses/`                            | Licenses of the MIT-licensed upstream projects parts of the protocol code derive from.          |
 | `translations/`                        | Babel catalogs (see `translations/README.txt`).                                                 |
 
@@ -57,7 +57,7 @@ CI runs the tests on OctoPrint 1.x and 2.x with every supported Python version (
 flowchart TB
     subgraph plugin["Panda Breath plugin"]
         api["SimpleAPI<br/>GET snapshot · POST commands"]
-        hooks["Hooks<br/>gcode.queuing · print.starting"]
+        hooks["Hooks<br/>gcode.queuing · api.before_request"]
         ctrl["ChamberController<br/>limits · locks · snapshot"]
         wd["Watchdog<br/>stale-data timeout"]
         adapter["PandaProtocolAdapter<br/>WebSocket"]
@@ -85,9 +85,14 @@ flowchart TB
   observe-only.
 - **MQTT never carries safety frames.** A broker outage can never block a heater-off; the
   WebSocket stays the safety and setup path.
-- The **drying interlock** hooks `octoprint.printer.print.starting` (all connectors) and
-  `octoprint.comm.protocol.gcode.queuing` (serial connector only) to block print starts,
-  heating and movement while drying.
+- The **drying interlock** refuses print starts in `octoprint.server.api.before_request` (all
+  connectors). OctoPrint has no hook for a print start as such, so a job started past the API is
+  cancelled on the `PrintStarted` event, or when the printer state becomes "Printing": the
+  Moonraker connector sends no `PrintStarted` for a job started at the printer. The cancel runs in
+  its own thread, because on Klipper it can take minutes and `on_event` must not block. Heating,
+  movement and chamber G-code is replaced by `M105` in `octoprint.comm.protocol.gcode.queuing`
+  (serial connector only). Do not drop a command there (`return (None,)`): OctoPrint sends the
+  next line of a script only after an "ok", so the script after a cancel would hang.
 
 ### WebSocket protocol
 

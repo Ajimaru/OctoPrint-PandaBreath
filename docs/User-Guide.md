@@ -135,7 +135,8 @@ The plugin stores no device state outside OctoPrint's own settings.
 
 A read-only status view: chamber temperature, power, mode, connection and paired printer,
 plus a summary for the current mode (manual setpoint, auto thresholds, or dry preset and
-countdown). **Lock**, **Unlock** and **E-STOP** sit at the bottom.
+countdown). Power reads **HEATING** while the chamber is being heated and **ON (idle)** once
+it has reached its target or, in auto mode, while it waits for the printer's bed. **Lock**, **Unlock** and **E-STOP** sit at the bottom.
 
 ### Panda Breath tab
 
@@ -156,15 +157,22 @@ countdown). **Lock**, **Unlock** and **E-STOP** sit at the bottom.
 
 Pick **PLA**, **PETG / ABS** or **Custom** (target 40–60 °C plus a timer), switch the chamber
 to dry mode and press **Prepare drying**. The dialog asks you to park the bed and toolhead
-and checks that bed and hotend are cold; confirming arms the
+and checks that bed and hotend are off and below 50 °C; confirming arms the
 [drying interlock](Safety.md#drying-interlock), which blocks print starts, heating and
 movement until the cycle stops. Custom target and timer can be saved as named presets.
+Dry mode is not available while the printer is running a job, heating or still hot.
+
+<img src="../assets/img/prepare-drying.png" width="420" alt="Prepare drying dialog during a dry cycle, with countdown, Stop drying and E-STOP">
+
+The dialog stays open while the filament dries. It has its own **E-STOP**, because it covers
+the ones in the sidebar and the navbar.
 
 ### Emergency stop
 
 <img src="../assets/img/safety.png" width="588" alt="Safety subtab with Lock, Unlock and E-STOP">
 
-Available in the sidebar, the Safety subtab and optionally the navbar. It sends a single `work_on: false` frame, the same stop the device's own web interface uses, which also ends
+Available in the sidebar, the Safety subtab, the **Prepare drying** dialog and optionally the
+navbar. It sends a single `work_on: false` frame, the same stop the device's own web interface uses, which also ends
 a running dry cycle. A local safety lock is engaged; an admin must **Unlock** to resume.
 
 ### G-code control
@@ -264,8 +272,8 @@ table.
 #### Commands ignored over MQTT
 
 - **`MQTT dry command ignored — printer busy`**: dry-mode commands are
-  refused while the paired printer is running a job — the chamber is needed
-  for printing, not drying.
+  refused while the paired printer is running a job, heating or still hot —
+  the chamber is needed for printing, not drying.
 - **`refused emergency_stop over MQTT`**: emergency stop is intentionally not
   accepted over MQTT; use the WebSocket/UI path for safety-critical stops.
 - **`unknown MQTT command`**: the published command name is not recognised;

@@ -31,75 +31,45 @@ $(function () {
         var PRINTER_HOT_THRESHOLD_C = 50.0;
 
         /**
-         * True if the paired printer's bed or any hotend has a target set or
-         * is still hot — mirrors the backend's _printer_is_heating(). The
-         * temperatureViewModel exposes a `temperatures` observable keyed by
-         * tool0/bed/... each with `actual`/`target` arrays (latest sample
-         * last); fall back to plain numbers defensively.
+         * True while OctoPrint knows the printer's temperatures. After a
+         * disconnect its view model keeps the last ones, which say nothing
+         * about the printer any more.
          *
-         * @param {*} series - Temperature series or plain number.
-         * @returns {number} Latest value.
+         * @returns {boolean} True while the printer is connected.
          */
-        var _latestTempSample = function (series) {
-            var v = ko.unwrap(series);
-            if (Array.isArray(v)) {
-                var last = v[v.length - 1];
-                // Samples are usually {x: time, y: value} pairs.
-                if (last && typeof last === "object") return last.y;
-                return last;
-            }
-            return v;
+        var printerTempsKnown = function () {
+            return !!self.octoprintTemps && !!self.octoprintTemps.isOperational();
         };
 
         /**
-         * True if any entry in a name-filtered subset of the paired
-         * printer's temperatures has a target set or is still hot.
-         * ``match`` receives the entry name (e.g. "bed", "tool0") and
-         * decides whether it counts towards this check.
+         * True if a heater of the paired printer has a target set or is
+         * still hot — the rule of the backend's _printer_is_heating().
          *
-         * @param {Function} match - Receives an entry name and returns true if it counts.
-         * @returns {boolean} True if a matching heater is set or hot.
+         * @param {Object} heater - Heater with `actual` and `target` observables.
+         * @returns {boolean} True if the heater is set or hot.
          */
-        var _anyHot = function (match) {
-            var tv = self.octoprintTemps;
-            if (!tv || !tv.temperatures) return false;
-            var temps = ko.unwrap(tv.temperatures) || {};
-            for (var name in temps) {
-                if (!Object.prototype.hasOwnProperty.call(temps, name)) continue;
-                if (!match(name)) continue;
-                var entry = temps[name];
-                if (!entry) continue;
-                var target = _latestTempSample(entry.target) || 0;
-                var actual = _latestTempSample(entry.actual) || 0;
-                if (target > 0 || actual >= PRINTER_HOT_THRESHOLD_C) {
-                    return true;
-                }
-            }
-            return false;
+        var isHot = function (heater) {
+            return heater.target() > 0 || heater.actual() >= PRINTER_HOT_THRESHOLD_C;
         };
 
-        // True if the paired printer's bed or any hotend has a target set or
-        // is still hot — mirrors the backend's _printer_is_heating(). The
-        // temperatureViewModel exposes a `temperatures` observable keyed by
-        // tool0/bed/... each with `actual`/`target` arrays (latest sample
-        // last); fall back to plain numbers defensively.
-        self.octoprintHeating = ko.pureComputed(function () {
-            return _anyHot(function (name) {
-                return name !== "chamber"; // Panda chamber, not printer
-            });
-        });
-
-        // Split out for the Prepare-Drying confirmation dialog, which asks
-        // the operator to confirm bed and toolhead(s) are cold separately.
+        // These read the observables behind OctoPrint's temperature table.
+        // The `temperatures` next to them is a plain object with the samples
+        // of the graph: Knockout cannot tell when a new one arrives.
+        //
+        // Bed and hotend(s) apart, because the Prepare-Drying dialog asks
+        // the operator to confirm that each is cold.
         self.octoprintBedHot = ko.pureComputed(function () {
-            return _anyHot(function (name) {
-                return name === "bed";
-            });
+            return printerTempsKnown() && isHot(self.octoprintTemps.bedTemp);
         });
         self.octoprintToolsHot = ko.pureComputed(function () {
-            return _anyHot(function (name) {
-                return name.indexOf("tool") === 0;
-            });
+            return printerTempsKnown() && self.octoprintTemps.tools().some(isHot);
+        });
+        self.octoprintHeating = ko.pureComputed(function () {
+            return self.octoprintBedHot() || self.octoprintToolsHot();
+        });
+        // Latest bed temperature of the printer, null while unknown.
+        self.octoprintBedTemp = ko.pureComputed(function () {
+            return printerTempsKnown() ? self.octoprintTemps.bedTemp.actual() : null;
         });
 
         // True while the paired OctoPrint printer is running a job OR
@@ -123,6 +93,48 @@ $(function () {
             return !!jobActive || self.octoprintHeating();
         });
 
+        /**
+         * Observable behind an input field for a value of the device.
+         *
+         * It takes the device's value until the user changes the field. From
+         * then on the user's value stays until it is sent: after every write
+         * a fresh snapshot arrives with some delay, and it must not replace
+         * what has been typed in the meantime.
+         *
+         * @param {Function} focused - Observable that is true while the field has focus.
+         * @returns {Function} Observable with `sync`, `sent` and `reset`.
+         */
+        var editorInput = function (focused) {
+            var input = ko.observable(0);
+            var edited = false;
+            var syncing = false;
+            input.subscribe(function () {
+                if (!syncing) edited = true;
+            });
+            /** Set the field without counting it as a change by the user. */
+            var write = function (value) {
+                if (value === null || value === undefined) return;
+                syncing = true;
+                input(value);
+                syncing = false;
+            };
+            /** Take a value from the device, unless the user is editing. */
+            input.sync = function (value) {
+                if (!edited && !focused()) write(value);
+            };
+            /** The value is on its way, the device has the say again. */
+            input.sent = function () {
+                edited = false;
+            };
+            /** Drop what the user typed and return to a known value. */
+            input.reset = function (value) {
+                focused(false);
+                edited = false;
+                write(value);
+            };
+            return input;
+        };
+
         self.chamberTemp = ko.observable(null);
         self.targetTemp = ko.observable(0);
         self.heaterOn = ko.observable(false);
@@ -130,7 +142,8 @@ $(function () {
         self.locked = ko.observable(false);
         self.lockReason = ko.observable("");
         self.connected = ko.observable(false);
-        self.targetInput = ko.observable(0);
+        self.targetInputFocused = ko.observable(false);
+        self.targetInput = editorInput(self.targetInputFocused);
         self.observeOnly = ko.observable(true);
 
         // Latest firmware version fetched from BTT docs by the backend at startup.
@@ -467,12 +480,12 @@ $(function () {
             return "label";
         });
 
-        // Dry-mode user inputs (mirror of dryTarget / dryTimerHours, seeded
-        // once on first snapshot — same pattern as targetInput).
-        self.dryTargetInput = ko.observable(0);
-        self.dryTimerInput = ko.observable(0);
-        self.dryTargetInputSeeded = false;
-        self.dryTimerInputSeeded = false;
+        // Dry-mode user inputs (mirror of dryTarget / dryTimerHours, same
+        // pattern as targetInput).
+        self.dryTargetInputFocused = ko.observable(false);
+        self.dryTargetInput = editorInput(self.dryTargetInputFocused);
+        self.dryTimerInputFocused = ko.observable(false);
+        self.dryTimerInput = editorInput(self.dryTimerInputFocused);
         // Which preset is currently selected in the UI. Default 'custom'
         // so the editable target/timer fields are shown by default; the
         // PLA / PETG buttons set this directly when clicked.
@@ -503,12 +516,11 @@ $(function () {
             }
         });
 
-        // Auto-mode threshold inputs: seeded once from the device's
-        // current snapshot, same pattern as targetInput.
-        self.filterThresholdInput = ko.observable(0);
-        self.heaterThresholdInput = ko.observable(0);
-        self.filterThresholdInputSeeded = false;
-        self.heaterThresholdInputSeeded = false;
+        // Auto-mode threshold inputs, same pattern as targetInput.
+        self.filterThresholdInputFocused = ko.observable(false);
+        self.filterThresholdInput = editorInput(self.filterThresholdInputFocused);
+        self.heaterThresholdInputFocused = ko.observable(false);
+        self.heaterThresholdInput = editorInput(self.heaterThresholdInputFocused);
 
         // Temperature history. Each entry: [epoch_ms, chamber, target].
         self.history = ko.observableArray([]);
@@ -691,34 +703,39 @@ $(function () {
             if (v === null || v === undefined) return "—";
             return v ? "yes" : "no";
         });
-        // Heater shows three states: heating-now (isrunning=1), on but
-        // idle (work_on=1, isrunning=0 — chamber at target or set_temp=0),
-        // and off (work_on=0).
+        // The device reports whether its power is on (work_on), but not
+        // whether it is heating: isrunning only covers the dry cycle. For
+        // the other modes this follows from what the firmware does — manual
+        // heats up to the target, auto does so once the printer's bed has
+        // reached the heater threshold. An unknown bed temperature counts
+        // as "not heating".
+        self.heaterHeatingNow = ko.pureComputed(function () {
+            if (!self.heaterOn()) return false;
+            var mode = self.mode();
+            if (mode === "dry") return !!self.isRunning();
+            var chamber = self.chamberTemp();
+            if (chamber === null || chamber === undefined) return false;
+            if (chamber >= self.targetTemp()) return false;
+            if (mode !== "auto") return true;
+            var bed = self.octoprintBedTemp();
+            var limit = self.bedTempLimit();
+            return bed !== null && limit !== null && bed >= limit;
+        });
+        // Three states: heating, on but idle (chamber at target, or auto
+        // mode waiting for the bed), and off.
         self.heaterStateDetailed = ko.pureComputed(function () {
             if (!self.heaterOn()) return gettext("OFF");
-            if (self.isRunning()) return gettext("HEATING");
+            if (self.heaterHeatingNow()) return gettext("HEATING");
             return gettext("ON (idle)");
         });
-        self.heaterHeatingNow = ko.pureComputed(function () {
-            return !!self.heaterOn() && !!self.isRunning();
-        });
-
-        // Focus tracking for the editable inputs. While the user is
-        // actively typing in a field we leave the value alone — once
-        // focus is gone we accept backend snapshots as the authoritative
-        // value (so refresh / WebUI changes propagate).
-        self.targetInputFocused = ko.observable(false);
-        self.heaterThresholdInputFocused = ko.observable(false);
-        self.filterThresholdInputFocused = ko.observable(false);
-        self.dryTargetInputFocused = ko.observable(false);
-        self.dryTimerInputFocused = ko.observable(false);
 
         /**
          * applyState is called from both the 2 Hz status push and the
          * explicit REST refresh. To stop edit fields from jittering on
          * every push, we only sync the editor inputs in the "authoritative"
          * refresh path (REST GET via self.refresh) — invoked manually
-         * by the user or by autoRefresh after a write.
+         * by the user or by autoRefresh after a write. Fields the user is
+         * editing are left alone, see editorInput.
          *
          * @param {Object} state - Controller snapshot from a push or the API.
          * @param {Object} [opts] - Options.
@@ -730,9 +747,7 @@ $(function () {
             if ("chamber_temp" in state) self.chamberTemp(state.chamber_temp);
             if ("target_temp" in state) {
                 self.targetTemp(state.target_temp);
-                if (syncInputs && !self.targetInputFocused()) {
-                    self.targetInput(state.target_temp);
-                }
+                if (syncInputs) self.targetInput.sync(state.target_temp);
             }
             if ("heater_on" in state) self.heaterOn(!!state.heater_on);
             if ("mode" in state) self.mode(state.mode);
@@ -766,23 +781,11 @@ $(function () {
                 );
             if ("dry_target" in state) {
                 self.dryTarget(state.dry_target);
-                if (
-                    syncInputs &&
-                    state.dry_target != null &&
-                    !self.dryTargetInputFocused()
-                ) {
-                    self.dryTargetInput(state.dry_target);
-                }
+                if (syncInputs) self.dryTargetInput.sync(state.dry_target);
             }
             if ("dry_timer_hours" in state) {
                 self.dryTimerHours(state.dry_timer_hours);
-                if (
-                    syncInputs &&
-                    state.dry_timer_hours != null &&
-                    !self.dryTimerInputFocused()
-                ) {
-                    self.dryTimerInput(state.dry_timer_hours);
-                }
+                if (syncInputs) self.dryTimerInput.sync(state.dry_timer_hours);
             }
             if ("dry_remaining_s" in state) {
                 // Device snapshots carry remaining_seconds at ~2 Hz but
@@ -846,23 +849,11 @@ $(function () {
             }
             if ("bed_temp_limit" in state) {
                 self.bedTempLimit(state.bed_temp_limit);
-                if (
-                    syncInputs &&
-                    state.bed_temp_limit != null &&
-                    !self.heaterThresholdInputFocused()
-                ) {
-                    self.heaterThresholdInput(state.bed_temp_limit);
-                }
+                if (syncInputs) self.heaterThresholdInput.sync(state.bed_temp_limit);
             }
             if ("filter_threshold" in state) {
                 self.filterThreshold(state.filter_threshold);
-                if (
-                    syncInputs &&
-                    state.filter_threshold != null &&
-                    !self.filterThresholdInputFocused()
-                ) {
-                    self.filterThresholdInput(state.filter_threshold);
-                }
+                if (syncInputs) self.filterThresholdInput.sync(state.filter_threshold);
             }
             if ("is_running" in state) self.isRunning(state.is_running);
             if ("history" in state && Array.isArray(state.history)) {
@@ -1031,6 +1022,35 @@ $(function () {
         var MIN_SAMPLE_SPACING_MS = 4500;
         var _lastSampleAt = 0;
 
+        var printBlockedNotice = null;
+        /**
+         * Tell what became of a print that was started while drying.
+         *
+         * @param {string} result - "refused", "cancelling" or "failed" (to cancel).
+         */
+        self.showPrintBlocked = function (result) {
+            var text = {
+                refused: gettext(
+                    "Print not started: drying is prepared or running. Stop drying first."
+                ),
+                cancelling: gettext(
+                    "A print was started while drying and is being cancelled. " +
+                        "Check the printer."
+                ),
+                failed: gettext(
+                    "A print was started while drying and could not be cancelled. " +
+                        "Stop it at the printer."
+                )
+            }[result];
+            if (printBlockedNotice) printBlockedNotice.remove();
+            printBlockedNotice = new PNotify({
+                title: "Panda Breath",
+                text: text,
+                type: "error",
+                hide: false
+            });
+        };
+
         /**
          * OctoPrint callback: apply status pushes, frames and connection changes.
          *
@@ -1069,6 +1089,8 @@ $(function () {
                 self.latestIncompatibleFwVersion(
                     message.latest_incompatible_fw_version || null
                 );
+            } else if (message.kind === "print_blocked") {
+                self.showPrintBlocked(message.result);
             } else if (message.kind === "frame") {
                 if (!self.debugPanelEnabled()) return;
                 var entry = withDisplay({
@@ -1107,35 +1129,11 @@ $(function () {
                     // API with 4xx. Revert edit fields to the last known
                     // valid controller state so stale invalid values do not
                     // stay in the form after the toast is shown.
-                    self.targetInputFocused(false);
-                    self.heaterThresholdInputFocused(false);
-                    self.filterThresholdInputFocused(false);
-                    self.dryTargetInputFocused(false);
-                    self.dryTimerInputFocused(false);
-                    if (self.targetTemp() !== null && self.targetTemp() !== undefined) {
-                        self.targetInput(self.targetTemp());
-                    }
-                    if (
-                        self.filterThreshold() !== null &&
-                        self.filterThreshold() !== undefined
-                    ) {
-                        self.filterThresholdInput(self.filterThreshold());
-                    }
-                    if (
-                        self.bedTempLimit() !== null &&
-                        self.bedTempLimit() !== undefined
-                    ) {
-                        self.heaterThresholdInput(self.bedTempLimit());
-                    }
-                    if (self.dryTarget() !== null && self.dryTarget() !== undefined) {
-                        self.dryTargetInput(self.dryTarget());
-                    }
-                    if (
-                        self.dryTimerHours() !== null &&
-                        self.dryTimerHours() !== undefined
-                    ) {
-                        self.dryTimerInput(self.dryTimerHours());
-                    }
+                    self.targetInput.reset(self.targetTemp());
+                    self.filterThresholdInput.reset(self.filterThreshold());
+                    self.heaterThresholdInput.reset(self.bedTempLimit());
+                    self.dryTargetInput.reset(self.dryTarget());
+                    self.dryTimerInput.reset(self.dryTimerHours());
                     new PNotify({
                         title: "Panda Breath",
                         text: self._errorText(xhr),
@@ -1193,7 +1191,8 @@ $(function () {
             // After the reconnect has had time to land a fresh snapshot
             // in the controller, pull it via REST with syncInputs=true
             // so the editor fields take the device's authoritative
-            // post-write value instead of whatever the user just typed.
+            // post-write value. The buttons are free again before that,
+            // so a field edited in the meantime keeps its value.
             setTimeout(function () {
                 self.refresh();
             }, 8000);
@@ -1207,6 +1206,7 @@ $(function () {
 
         /** Send the chamber target from the input field. */
         self.applyTarget = function () {
+            self.targetInput.sent();
             post(
                 "set_target",
                 {value: parseFloat(self.targetInput())},
@@ -1218,6 +1218,8 @@ $(function () {
          * transaction so the user only pays one reconnect cycle.
          */
         self.applyCustomDry = function () {
+            self.dryTargetInput.sent();
+            self.dryTimerInput.sent();
             post(
                 "set_custom_dry",
                 {
@@ -1286,6 +1288,7 @@ $(function () {
         };
         /** Send the filter-fan activation threshold for auto mode. */
         self.applyFilterThreshold = function () {
+            self.filterThresholdInput.sent();
             post(
                 "set_filter_threshold",
                 {value: parseFloat(self.filterThresholdInput())},
@@ -1294,6 +1297,7 @@ $(function () {
         };
         /** Send the heater activation threshold for auto mode. */
         self.applyHeaterThreshold = function () {
+            self.heaterThresholdInput.sent();
             post(
                 "set_heater_threshold",
                 {value: parseFloat(self.heaterThresholdInput())},
@@ -1368,7 +1372,9 @@ $(function () {
         /** Arm the drying interlock once the checklist is complete and bed and hotends are cold. */
         self.confirmPrepareDrying = function () {
             if (!self.prepareDryingCanConfirm()) return;
-            post("prepare_drying", {}, {autoRefresh: true});
+            // Only a flag of the plugin. Nothing is sent to the device, so
+            // there is nothing to reload from it either.
+            post("prepare_drying");
             self.prepareDryingModalArmed(true);
         };
         /**
@@ -1385,7 +1391,7 @@ $(function () {
          */
         self.stopDryingAndClose = function () {
             post("stop_drying", {}, {autoRefresh: true});
-            post("cancel_prepare_drying", {}, {autoRefresh: true});
+            post("cancel_prepare_drying");
             self.prepareDryingAskCloseConfirm(false);
             self.prepareDryingModalArmed(false);
             $("#pandabreath_prepare_drying_modal").modal("hide");
@@ -1420,8 +1426,29 @@ $(function () {
                 !!self.heaterOn()
             );
         });
+        // Why Start drying is not available yet, empty when it is or when
+        // the reason is shown elsewhere (lock, printer link).
+        self.startDryingHint = ko.pureComputed(function () {
+            if (self.dryingActive() || self.canStartDrying()) return "";
+            if (self.octoprintBusy())
+                return gettext(
+                    "Drying is disabled while the printer is running a job, heating " +
+                        "or still hot — the chamber is needed for printing, not " +
+                        "filament drying."
+                );
+            if (!self.heaterOn())
+                return gettext("Turn Power on in the Chamber tab to start drying.");
+            if (self.reconnectPending())
+                return gettext("Reading the settings back from the Panda Breath…");
+            return "";
+        });
         self.canStopDrying = ko.pureComputed(function () {
             return self.controlsEnabled() && self.dryingActive();
+        });
+        // Explains why drying is not offered. Not during a dry cycle: that
+        // warms the bed of the printer as well.
+        self.dryingBlockedByPrinter = ko.pureComputed(function () {
+            return self.octoprintBusy() && !self.dryingLocked() && !self.dryingActive();
         });
         // "Prepare Drying" opens the modal — offered in dry-mode while the
         // printer isn't busy. Stays enabled once already prepared/active so
@@ -1475,6 +1502,12 @@ $(function () {
         };
         /** Make the device re-send its settings and reload the snapshot shortly after. */
         self.refreshSettings = function () {
+            // The user asks for the device's values: drop unsent edits.
+            self.targetInput.sent();
+            self.filterThresholdInput.sent();
+            self.heaterThresholdInput.sent();
+            self.dryTargetInput.sent();
+            self.dryTimerInput.sent();
             post("refresh_settings");
             // Pull the fresh snapshot a few seconds after the reconnect
             // has had time to land so the editor inputs catch the
