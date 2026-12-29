@@ -123,6 +123,48 @@ $(function () {
             return !!jobActive || self.octoprintHeating();
         });
 
+        /**
+         * Observable behind an input field for a value of the device.
+         *
+         * It takes the device's value until the user changes the field. From
+         * then on the user's value stays until it is sent: after every write
+         * a fresh snapshot arrives with some delay, and it must not replace
+         * what has been typed in the meantime.
+         *
+         * @param {Function} focused - Observable that is true while the field has focus.
+         * @returns {Function} Observable with `sync`, `sent` and `reset`.
+         */
+        var editorInput = function (focused) {
+            var input = ko.observable(0);
+            var edited = false;
+            var syncing = false;
+            input.subscribe(function () {
+                if (!syncing) edited = true;
+            });
+            /** Set the field without counting it as a change by the user. */
+            var write = function (value) {
+                if (value === null || value === undefined) return;
+                syncing = true;
+                input(value);
+                syncing = false;
+            };
+            /** Take a value from the device, unless the user is editing. */
+            input.sync = function (value) {
+                if (!edited && !focused()) write(value);
+            };
+            /** The value is on its way, the device has the say again. */
+            input.sent = function () {
+                edited = false;
+            };
+            /** Drop what the user typed and return to a known value. */
+            input.reset = function (value) {
+                focused(false);
+                edited = false;
+                write(value);
+            };
+            return input;
+        };
+
         self.chamberTemp = ko.observable(null);
         self.targetTemp = ko.observable(0);
         self.heaterOn = ko.observable(false);
@@ -130,7 +172,8 @@ $(function () {
         self.locked = ko.observable(false);
         self.lockReason = ko.observable("");
         self.connected = ko.observable(false);
-        self.targetInput = ko.observable(0);
+        self.targetInputFocused = ko.observable(false);
+        self.targetInput = editorInput(self.targetInputFocused);
         self.observeOnly = ko.observable(true);
 
         // Latest firmware version fetched from BTT docs by the backend at startup.
@@ -467,12 +510,12 @@ $(function () {
             return "label";
         });
 
-        // Dry-mode user inputs (mirror of dryTarget / dryTimerHours, seeded
-        // once on first snapshot — same pattern as targetInput).
-        self.dryTargetInput = ko.observable(0);
-        self.dryTimerInput = ko.observable(0);
-        self.dryTargetInputSeeded = false;
-        self.dryTimerInputSeeded = false;
+        // Dry-mode user inputs (mirror of dryTarget / dryTimerHours, same
+        // pattern as targetInput).
+        self.dryTargetInputFocused = ko.observable(false);
+        self.dryTargetInput = editorInput(self.dryTargetInputFocused);
+        self.dryTimerInputFocused = ko.observable(false);
+        self.dryTimerInput = editorInput(self.dryTimerInputFocused);
         // Which preset is currently selected in the UI. Default 'custom'
         // so the editable target/timer fields are shown by default; the
         // PLA / PETG buttons set this directly when clicked.
@@ -503,12 +546,11 @@ $(function () {
             }
         });
 
-        // Auto-mode threshold inputs: seeded once from the device's
-        // current snapshot, same pattern as targetInput.
-        self.filterThresholdInput = ko.observable(0);
-        self.heaterThresholdInput = ko.observable(0);
-        self.filterThresholdInputSeeded = false;
-        self.heaterThresholdInputSeeded = false;
+        // Auto-mode threshold inputs, same pattern as targetInput.
+        self.filterThresholdInputFocused = ko.observable(false);
+        self.filterThresholdInput = editorInput(self.filterThresholdInputFocused);
+        self.heaterThresholdInputFocused = ko.observable(false);
+        self.heaterThresholdInput = editorInput(self.heaterThresholdInputFocused);
 
         // Temperature history. Each entry: [epoch_ms, chamber, target].
         self.history = ko.observableArray([]);
@@ -703,22 +745,13 @@ $(function () {
             return !!self.heaterOn() && !!self.isRunning();
         });
 
-        // Focus tracking for the editable inputs. While the user is
-        // actively typing in a field we leave the value alone — once
-        // focus is gone we accept backend snapshots as the authoritative
-        // value (so refresh / WebUI changes propagate).
-        self.targetInputFocused = ko.observable(false);
-        self.heaterThresholdInputFocused = ko.observable(false);
-        self.filterThresholdInputFocused = ko.observable(false);
-        self.dryTargetInputFocused = ko.observable(false);
-        self.dryTimerInputFocused = ko.observable(false);
-
         /**
          * applyState is called from both the 2 Hz status push and the
          * explicit REST refresh. To stop edit fields from jittering on
          * every push, we only sync the editor inputs in the "authoritative"
          * refresh path (REST GET via self.refresh) — invoked manually
-         * by the user or by autoRefresh after a write.
+         * by the user or by autoRefresh after a write. Fields the user is
+         * editing are left alone, see editorInput.
          *
          * @param {Object} state - Controller snapshot from a push or the API.
          * @param {Object} [opts] - Options.
@@ -730,9 +763,7 @@ $(function () {
             if ("chamber_temp" in state) self.chamberTemp(state.chamber_temp);
             if ("target_temp" in state) {
                 self.targetTemp(state.target_temp);
-                if (syncInputs && !self.targetInputFocused()) {
-                    self.targetInput(state.target_temp);
-                }
+                if (syncInputs) self.targetInput.sync(state.target_temp);
             }
             if ("heater_on" in state) self.heaterOn(!!state.heater_on);
             if ("mode" in state) self.mode(state.mode);
@@ -766,23 +797,11 @@ $(function () {
                 );
             if ("dry_target" in state) {
                 self.dryTarget(state.dry_target);
-                if (
-                    syncInputs &&
-                    state.dry_target != null &&
-                    !self.dryTargetInputFocused()
-                ) {
-                    self.dryTargetInput(state.dry_target);
-                }
+                if (syncInputs) self.dryTargetInput.sync(state.dry_target);
             }
             if ("dry_timer_hours" in state) {
                 self.dryTimerHours(state.dry_timer_hours);
-                if (
-                    syncInputs &&
-                    state.dry_timer_hours != null &&
-                    !self.dryTimerInputFocused()
-                ) {
-                    self.dryTimerInput(state.dry_timer_hours);
-                }
+                if (syncInputs) self.dryTimerInput.sync(state.dry_timer_hours);
             }
             if ("dry_remaining_s" in state) {
                 // Device snapshots carry remaining_seconds at ~2 Hz but
@@ -846,23 +865,11 @@ $(function () {
             }
             if ("bed_temp_limit" in state) {
                 self.bedTempLimit(state.bed_temp_limit);
-                if (
-                    syncInputs &&
-                    state.bed_temp_limit != null &&
-                    !self.heaterThresholdInputFocused()
-                ) {
-                    self.heaterThresholdInput(state.bed_temp_limit);
-                }
+                if (syncInputs) self.heaterThresholdInput.sync(state.bed_temp_limit);
             }
             if ("filter_threshold" in state) {
                 self.filterThreshold(state.filter_threshold);
-                if (
-                    syncInputs &&
-                    state.filter_threshold != null &&
-                    !self.filterThresholdInputFocused()
-                ) {
-                    self.filterThresholdInput(state.filter_threshold);
-                }
+                if (syncInputs) self.filterThresholdInput.sync(state.filter_threshold);
             }
             if ("is_running" in state) self.isRunning(state.is_running);
             if ("history" in state && Array.isArray(state.history)) {
@@ -1107,35 +1114,11 @@ $(function () {
                     // API with 4xx. Revert edit fields to the last known
                     // valid controller state so stale invalid values do not
                     // stay in the form after the toast is shown.
-                    self.targetInputFocused(false);
-                    self.heaterThresholdInputFocused(false);
-                    self.filterThresholdInputFocused(false);
-                    self.dryTargetInputFocused(false);
-                    self.dryTimerInputFocused(false);
-                    if (self.targetTemp() !== null && self.targetTemp() !== undefined) {
-                        self.targetInput(self.targetTemp());
-                    }
-                    if (
-                        self.filterThreshold() !== null &&
-                        self.filterThreshold() !== undefined
-                    ) {
-                        self.filterThresholdInput(self.filterThreshold());
-                    }
-                    if (
-                        self.bedTempLimit() !== null &&
-                        self.bedTempLimit() !== undefined
-                    ) {
-                        self.heaterThresholdInput(self.bedTempLimit());
-                    }
-                    if (self.dryTarget() !== null && self.dryTarget() !== undefined) {
-                        self.dryTargetInput(self.dryTarget());
-                    }
-                    if (
-                        self.dryTimerHours() !== null &&
-                        self.dryTimerHours() !== undefined
-                    ) {
-                        self.dryTimerInput(self.dryTimerHours());
-                    }
+                    self.targetInput.reset(self.targetTemp());
+                    self.filterThresholdInput.reset(self.filterThreshold());
+                    self.heaterThresholdInput.reset(self.bedTempLimit());
+                    self.dryTargetInput.reset(self.dryTarget());
+                    self.dryTimerInput.reset(self.dryTimerHours());
                     new PNotify({
                         title: "Panda Breath",
                         text: self._errorText(xhr),
@@ -1193,7 +1176,8 @@ $(function () {
             // After the reconnect has had time to land a fresh snapshot
             // in the controller, pull it via REST with syncInputs=true
             // so the editor fields take the device's authoritative
-            // post-write value instead of whatever the user just typed.
+            // post-write value. The buttons are free again before that,
+            // so a field edited in the meantime keeps its value.
             setTimeout(function () {
                 self.refresh();
             }, 8000);
@@ -1207,6 +1191,7 @@ $(function () {
 
         /** Send the chamber target from the input field. */
         self.applyTarget = function () {
+            self.targetInput.sent();
             post(
                 "set_target",
                 {value: parseFloat(self.targetInput())},
@@ -1218,6 +1203,8 @@ $(function () {
          * transaction so the user only pays one reconnect cycle.
          */
         self.applyCustomDry = function () {
+            self.dryTargetInput.sent();
+            self.dryTimerInput.sent();
             post(
                 "set_custom_dry",
                 {
@@ -1286,6 +1273,7 @@ $(function () {
         };
         /** Send the filter-fan activation threshold for auto mode. */
         self.applyFilterThreshold = function () {
+            self.filterThresholdInput.sent();
             post(
                 "set_filter_threshold",
                 {value: parseFloat(self.filterThresholdInput())},
@@ -1294,6 +1282,7 @@ $(function () {
         };
         /** Send the heater activation threshold for auto mode. */
         self.applyHeaterThreshold = function () {
+            self.heaterThresholdInput.sent();
             post(
                 "set_heater_threshold",
                 {value: parseFloat(self.heaterThresholdInput())},
@@ -1475,6 +1464,12 @@ $(function () {
         };
         /** Make the device re-send its settings and reload the snapshot shortly after. */
         self.refreshSettings = function () {
+            // The user asks for the device's values: drop unsent edits.
+            self.targetInput.sent();
+            self.filterThresholdInput.sent();
+            self.heaterThresholdInput.sent();
+            self.dryTargetInput.sent();
+            self.dryTimerInput.sent();
             post("refresh_settings");
             // Pull the fresh snapshot a few seconds after the reconnect
             // has had time to land so the editor inputs catch the

@@ -47,7 +47,7 @@ CI runs the tests on OctoPrint 1.x and 2.x with every supported Python version (
 | `octoprint_pandabreath/mqtt_bridge.py` | Optional MQTT bridge for firmware V1.0.4+.                                                      |
 | `octoprint_pandabreath/frame_log.py`   | Persistent JSONL frame log with retention.                                                      |
 | `octoprint_pandabreath/static/js/`     | View model for tab, sidebar, navbar E-stop and settings.                                        |
-| `tests/`                               | pytest suite: controller, protocol, MQTT bridge, presets, drying interlock, frame log.           |
+| `tests/`                               | pytest suite: controller, protocol, MQTT bridge, presets, drying interlock, frame log. `tests/js`: view model, `node --test tests/js/*.test.js`. |
 | `licenses/`                            | Licenses of the MIT-licensed upstream projects parts of the protocol code derive from.          |
 | `translations/`                        | Babel catalogs (see `translations/README.txt`).                                                 |
 
