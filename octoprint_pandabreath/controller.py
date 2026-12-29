@@ -52,6 +52,10 @@ VALID_MODES = (MODE_AUTO, MODE_MANUAL, MODE_DRY, MODE_STANDBY)
 PRINTER_STATE_BINDING = 2
 PRINTER_STATE_BOUND = 3
 PRINTER_STATE_UNREACHABLE = 4
+# Seconds a link that was bound may be down before the chamber gets locked.
+# Firmware V1.0.4 drops the link to a Klipper printer many times a day and is
+# back after 10 s; locking at once would end a dry cycle for nothing.
+PRINTER_LINK_GRACE = 30.0
 
 # Device-enforced input ranges, reverse-engineered from the V1.0.4 Home
 # Assistant MQTT discovery configs (and confirmed by WebUI clamping). The
@@ -150,6 +154,8 @@ class ChamberController:  # pylint: disable=too-many-instance-attributes
         self._is_running = None
         self._printer_type = None
         self._printer_state = None
+        # Monotonic time at which the bound link went down, None if it never did.
+        self._link_lost_at = None
         # Set by prepare_drying() once the operator has manually parked the
         # bed/toolhead in a safe position for this printer's kinematics (the
         # plugin cannot know that position itself — it varies by printer
@@ -393,7 +399,9 @@ class ChamberController:  # pylint: disable=too-many-instance-attributes
         True when the paired printer link is safe for heating.
 
         Heating requires a bound printer (printer_state == 3). A reported
-        binding (2) or unreachable (4) code gates heating (returns False).
+        binding (2) or unreachable (4) code gates heating (returns False):
+        at once if the printer was never bound, else once the link has been
+        down for ``PRINTER_LINK_GRACE``.
 
         A state of ``None`` means the firmware has never reported the field
         (older firmware that omits it); this is treated as safe-by-default
@@ -404,7 +412,12 @@ class ChamberController:  # pylint: disable=too-many-instance-attributes
         if state is None:
             # Field never reported (older firmware) — do not gate.
             return True
-        return state == PRINTER_STATE_BOUND
+        if state == PRINTER_STATE_BOUND:
+            return True
+        return (
+            self._link_lost_at is not None
+            and time.monotonic() - self._link_lost_at < PRINTER_LINK_GRACE
+        )
 
     def set_heater(self, on):
         """Turn the heater on or off, honouring lock and observe-only."""
@@ -416,9 +429,9 @@ class ChamberController:  # pylint: disable=too-many-instance-attributes
                 if self._locked:
                     raise PermissionError("system locked")
                 if not self._printer_link_ok():
-                    # Refuse to power the chamber while the printer link is
-                    # binding/unreachable — the same guarantee the status
-                    # loop enforces by forcing the heater off.
+                    # Refuse to power the chamber without a printer link —
+                    # the same guarantee the status loop enforces by forcing
+                    # the heater off.
                     raise PermissionError("printer link not ready")
         if self._is_observe_only():
             raise PermissionError("observe-only mode")
@@ -691,7 +704,6 @@ class ChamberController:  # pylint: disable=too-many-instance-attributes
                 "bed_temp_limit",
                 "filter_threshold",
                 "printer_type",
-                "printer_state",
             ):
                 if key in payload:
                     setattr(self, "_" + key, payload[key])
@@ -748,11 +760,13 @@ class ChamberController:  # pylint: disable=too-many-instance-attributes
                 if now - self._last_history_at >= HISTORY_SAMPLE_SPACING:
                     self._last_history_at = now
                     self._history.append((now, self._chamber_temp, self._target))
+        if "printer_state" in payload:
+            self._set_printer_state(payload["printer_state"])
         self._check_safety_limits()
         self._notify()
 
     def watchdog_tick(self):
-        """Called periodically by the plugin. Detects stale data."""
+        """Called periodically. Detects stale data and a lost printer link."""
         last_rx = self._adapter.last_rx_timestamp()
         if last_rx == 0:
             return
@@ -762,8 +776,20 @@ class ChamberController:  # pylint: disable=too-many-instance-attributes
                 self._timeout,
             )
             self.lock(reason="timeout")
+        # The time a lost link has left must also run out without status frames.
+        self._check_printer_link()
 
     # ---- internals --------------------------------------------------
+
+    def _set_printer_state(self, state):
+        """Take over the reported printer link state, noting when a link goes down."""
+        with self._lock:
+            previous, self._printer_state = self._printer_state, state
+            if previous == PRINTER_STATE_BOUND and state != PRINTER_STATE_BOUND:
+                self._link_lost_at = time.monotonic()
+        if state != previous:
+            # All that the log tells about a short loss.
+            self._log.debug("ChamberController: printer_state %s -> %s", previous, state)
 
     def _check_safety_limits(self):
         with self._lock:
@@ -785,6 +811,8 @@ class ChamberController:  # pylint: disable=too-many-instance-attributes
         the chamber must not heat. This engages a ``printer_link`` safety
         lock (which forces the heater off) and auto-releases once the
         printer is bound again — mirroring the watchdog-timeout lock.
+        Nothing switches the heater on again, so a link that was bound
+        gets ``PRINTER_LINK_GRACE`` seconds to come back first.
         """
         # Decide AND apply the lock-state transition atomically under the
         # lock, then run side effects (logging / heater_off / notify)

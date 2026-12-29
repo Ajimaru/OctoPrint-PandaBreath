@@ -4,7 +4,9 @@ Exercised against ``FakeAdapter`` (see ``conftest.py``) so no socket or
 background thread is involved.
 """
 
+import logging
 import time
+import types
 
 import pytest
 
@@ -470,6 +472,14 @@ def test_on_status_keeps_user_lock(controller):
 # ---- printer-link safety barrier ----------------------------------------
 
 
+@pytest.fixture
+def clock(monkeypatch):
+    """The monotonic clock, moved by hand."""
+    fake = types.SimpleNamespace(now=1000.0)
+    monkeypatch.setattr(time, "monotonic", lambda: fake.now)
+    return fake
+
+
 def test_set_heater_on_blocked_while_binding(controller):
     # printer_state 2 = binding: heating must be refused.
     controller.on_status({"printer_state": 2})
@@ -504,28 +514,98 @@ def test_set_heater_off_allowed_while_unreachable(controller):
     assert controller.snapshot()["heater_on"] is False
 
 
-def test_status_binding_locks_and_forces_heater_off(controller, adapter):
-    # Heat while bound, then the link goes to binding: forced off + locked.
-    controller.on_status({"printer_state": 3})
-    controller.set_heater(True)
-    adapter.commands.clear()
-    controller.on_status({"printer_state": 2})
-    snap = controller.snapshot()
-    assert snap["locked"] is True
-    assert snap["last_safety_reason"] == "printer_link"
-    assert snap["heater_on"] is False
-    assert ("heater_off", {}) in adapter.commands
-
-
-def test_status_unreachable_locks_and_forces_heater_off(controller, adapter):
-    controller.on_status({"printer_state": 3})
-    controller.set_heater(True)
-    adapter.commands.clear()
+def test_short_link_loss_keeps_the_heater_on(controller, adapter, clock):
+    # Firmware V1.0.4 drops the link many times a day and is back after 10 s.
+    controller.on_status({"printer_state": 3, "heater_on": True})
     controller.on_status({"printer_state": 4})
+    clock.now += 10
+    controller.on_status({"chamber_temp": 45.0})
+    assert controller.is_locked() is False
+    controller.on_status({"printer_state": 3})
+    assert controller.snapshot()["heater_on"] is True
+    assert adapter.commands == []
+
+
+def test_commands_work_during_a_short_link_loss(controller, adapter, clock):
+    controller.on_status({"printer_state": 3})
+    controller.on_status({"printer_state": 4})
+    controller.set_target(45)
+    controller.set_heater(True)
+    assert adapter.command_names() == ["set_target", "heater_on"]
+
+
+@pytest.mark.parametrize("state", [2, 4])
+def test_lost_link_locks_and_forces_heater_off(controller, adapter, clock, state):
+    controller.on_status({"printer_state": 3, "heater_on": True})
+    controller.on_status({"printer_state": state})
+    clock.now += 29
+    controller.on_status({"chamber_temp": 45.0})
+    assert controller.is_locked() is False
+    clock.now += 2
+    controller.on_status({"chamber_temp": 45.0})
     snap = controller.snapshot()
     assert snap["locked"] is True
     assert snap["last_safety_reason"] == "printer_link"
     assert snap["heater_on"] is False
+    assert adapter.command_names() == ["heater_off"]
+
+
+def test_every_link_loss_is_timed_on_its_own(controller, clock):
+    controller.on_status({"printer_state": 3})
+    for _ in range(3):
+        controller.on_status({"printer_state": 4})
+        clock.now += 12
+        controller.on_status({"chamber_temp": 45.0})
+        assert controller.is_locked() is False
+        controller.on_status({"printer_state": 3})
+
+
+def test_link_that_never_gets_bound_again_is_one_loss(controller, clock):
+    controller.on_status({"printer_state": 3})
+    for state in (4, 4, 2, 4):
+        controller.on_status({"printer_state": state})
+        clock.now += 8
+    controller.on_status({"chamber_temp": 45.0})
+    assert controller.is_locked() is True
+
+
+def test_watchdog_locks_for_a_lost_link_without_status_frames(clock):
+    # Frames without a status, e.g. unknown ones, keep the stale-data check quiet.
+    a = FakeAdapter(last_rx=time.time())
+    c = ChamberController(a)
+    c.on_status({"printer_state": 3, "heater_on": True})
+    c.on_status({"printer_state": 4})
+    clock.now += 31
+    c.watchdog_tick()
+    assert c.snapshot()["last_safety_reason"] == "printer_link"
+    assert a.command_names() == ["heater_off"]
+
+
+@pytest.mark.parametrize(
+    ("reason", "stop"),
+    [
+        ("over_temp", lambda c: c.on_status({"chamber_temp": 80.0})),
+        ("timeout", lambda c: c.watchdog_tick()),
+        ("estop", lambda c: c.emergency_stop()),
+    ],
+)
+def test_other_safety_stops_do_not_wait_for_the_link(reason, stop, clock):
+    a = FakeAdapter(last_rx=time.time() - 100)
+    c = ChamberController(a)
+    c.on_status({"printer_state": 3, "heater_on": True})
+    c.on_status({"printer_state": 4})
+    stop(c)
+    assert c.snapshot()["last_safety_reason"] == reason
+    assert a.command_names() == ["heater_off"]
+
+
+def test_short_link_loss_is_only_logged_for_debugging(controller, clock, caplog):
+    caplog.set_level(logging.DEBUG)
+    controller.on_status({"printer_state": 3})
+    controller.on_status({"printer_state": 4})
+    clock.now += 10
+    controller.on_status({"printer_state": 3})
+    assert {record.levelname for record in caplog.records} == {"DEBUG"}
 
 
 def test_printer_link_lock_auto_releases_when_bound(controller):

@@ -218,6 +218,16 @@ test("the power state tells heating from idle in every mode", () => {
     assert.equal(state({mode: "dry", is_running: true}), "HEATING");
 });
 
+test("the controls stay usable until the backend gives up the printer link", () => {
+    const {model} = build({printer_state: 4});
+    assert.equal(model.controlsEnabled(), true);
+    assert.equal(model.printerLinkReady(), true);
+
+    model.applyState({locked: true, last_safety_reason: "printer_link"});
+    assert.equal(model.controlsEnabled(), false);
+    assert.equal(model.printerLinkReady(), false);
+});
+
 test("arming the interlock does not reconnect the device", () => {
     const page = build({mode: "dry"});
     page.model.prepareDrying();
