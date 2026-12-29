@@ -67,6 +67,10 @@ $(function () {
         self.octoprintHeating = ko.pureComputed(function () {
             return self.octoprintBedHot() || self.octoprintToolsHot();
         });
+        // Latest bed temperature of the printer, null while unknown.
+        self.octoprintBedTemp = ko.pureComputed(function () {
+            return printerTempsKnown() ? self.octoprintTemps.bedTemp.actual() : null;
+        });
 
         // True while the paired OctoPrint printer is running a job OR
         // heating/hot. Dry-mode is for drying filament, not printing, so we
@@ -699,16 +703,30 @@ $(function () {
             if (v === null || v === undefined) return "—";
             return v ? "yes" : "no";
         });
-        // Heater shows three states: heating-now (isrunning=1), on but
-        // idle (work_on=1, isrunning=0 — chamber at target or set_temp=0),
-        // and off (work_on=0).
+        // The device reports whether its power is on (work_on), but not
+        // whether it is heating: isrunning only covers the dry cycle. For
+        // the other modes this follows from what the firmware does — manual
+        // heats up to the target, auto does so once the printer's bed has
+        // reached the heater threshold. An unknown bed temperature counts
+        // as "not heating".
+        self.heaterHeatingNow = ko.pureComputed(function () {
+            if (!self.heaterOn()) return false;
+            var mode = self.mode();
+            if (mode === "dry") return !!self.isRunning();
+            var chamber = self.chamberTemp();
+            if (chamber === null || chamber === undefined) return false;
+            if (chamber >= self.targetTemp()) return false;
+            if (mode !== "auto") return true;
+            var bed = self.octoprintBedTemp();
+            var limit = self.bedTempLimit();
+            return bed !== null && limit !== null && bed >= limit;
+        });
+        // Three states: heating, on but idle (chamber at target, or auto
+        // mode waiting for the bed), and off.
         self.heaterStateDetailed = ko.pureComputed(function () {
             if (!self.heaterOn()) return gettext("OFF");
-            if (self.isRunning()) return gettext("HEATING");
+            if (self.heaterHeatingNow()) return gettext("HEATING");
             return gettext("ON (idle)");
-        });
-        self.heaterHeatingNow = ko.pureComputed(function () {
-            return !!self.heaterOn() && !!self.isRunning();
         });
 
         /**

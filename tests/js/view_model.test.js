@@ -201,3 +201,19 @@ test("a bed warmed by the dry cycle does not count as a hot printer", () => {
     page.model.applyState({...page.device, is_running: true, drying_locked: true});
     assert.equal(page.model.dryingBlockedByPrinter(), false);
 });
+
+test("the power state tells heating from idle in every mode", () => {
+    const state = (device, bed) => build(device, bed).model.heaterStateDetailed();
+
+    assert.equal(state({heater_on: false}), "OFF");
+    assert.equal(state({mode: "manual"}), "HEATING");
+    assert.equal(state({mode: "manual", chamber_temp: 40}), "ON (idle)");
+    assert.equal(state({mode: "manual", chamber_temp: null}), "ON (idle)");
+    // Auto waits for the bed of the printer.
+    assert.equal(state({mode: "auto"}, 60), "ON (idle)");
+    assert.equal(state({mode: "auto"}, 80), "HEATING");
+    assert.equal(state({mode: "auto", chamber_temp: 41}, 80), "ON (idle)");
+    assert.equal(state({mode: "auto"}), "ON (idle)");
+    assert.equal(state({mode: "dry", is_running: false}), "ON (idle)");
+    assert.equal(state({mode: "dry", is_running: true}), "HEATING");
+});

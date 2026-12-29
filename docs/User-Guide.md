@@ -135,7 +135,8 @@ The plugin stores no device state outside OctoPrint's own settings.
 
 A read-only status view: chamber temperature, power, mode, connection and paired printer,
 plus a summary for the current mode (manual setpoint, auto thresholds, or dry preset and
-countdown). **Lock**, **Unlock** and **E-STOP** sit at the bottom.
+countdown). Power reads **HEATING** while the chamber is being heated and **ON (idle)** once
+it has reached its target or, in auto mode, while it waits for the printer's bed. **Lock**, **Unlock** and **E-STOP** sit at the bottom.
 
 ### Panda Breath tab
 
