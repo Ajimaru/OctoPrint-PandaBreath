@@ -608,6 +608,20 @@ def test_short_link_loss_is_only_logged_for_debugging(controller, clock, caplog)
     assert {record.levelname for record in caplog.records} == {"DEBUG"}
 
 
+@pytest.mark.parametrize("observe_only", [False, True])
+@pytest.mark.parametrize(
+    "trigger",
+    [lambda c: c.on_status({"printer_state": 4}), lambda c: c.watchdog_tick()],
+    ids=["printer_link", "timeout"],
+)
+def test_lock_warning_tells_what_happens_to_the_heater(trigger, observe_only, caplog):
+    a = FakeAdapter(observe_only=observe_only, last_rx=time.time() - 100)
+    trigger(ChamberController(a))
+    switched_off = "heater_off" in a.command_names()
+    assert switched_off is not observe_only
+    assert ("shutting heater off" in caplog.text) is switched_off
+
+
 def test_printer_link_lock_auto_releases_when_bound(controller):
     # Unreachable engages the link lock; becoming bound releases it.
     controller.on_status({"printer_state": 4})

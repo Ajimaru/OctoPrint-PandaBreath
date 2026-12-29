@@ -772,8 +772,9 @@ class ChamberController:  # pylint: disable=too-many-instance-attributes
             return
         if time.time() - last_rx > self._timeout and not self._locked:
             self._log.warning(
-                "ChamberController: no data for %.1fs — locking and shutting heater off",
+                "ChamberController: no data for %.1fs — %s",
                 self._timeout,
+                self._lock_effect(),
             )
             self.lock(reason="timeout")
         # The time a lost link has left must also run out without status frames.
@@ -790,6 +791,12 @@ class ChamberController:  # pylint: disable=too-many-instance-attributes
         if state != previous:
             # All that the log tells about a short loss.
             self._log.debug("ChamberController: printer_state %s -> %s", previous, state)
+
+    def _lock_effect(self):
+        """Tell for the log what engaging a lock does."""
+        if self._is_observe_only():
+            return "locking (observe-only: heater left as it is)"
+        return "locking and shutting heater off"
 
     def _check_safety_limits(self):
         with self._lock:
@@ -844,9 +851,9 @@ class ChamberController:  # pylint: disable=too-many-instance-attributes
 
         if engaged_link_lock:
             self._log.warning(
-                "ChamberController: printer link not bound "
-                "(printer_state=%s) — locking and shutting heater off",
+                "ChamberController: printer link not bound (printer_state=%s) — %s",
                 state,
+                self._lock_effect(),
             )
             # Mirror lock(): force the heater off outside observe-only mode.
             if not self._is_observe_only():
