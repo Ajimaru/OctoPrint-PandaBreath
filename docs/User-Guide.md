@@ -162,11 +162,17 @@ and checks that bed and hotend are off and below 50 °C; confirming arms the
 movement until the cycle stops. Custom target and timer can be saved as named presets.
 Dry mode is not available while the printer is running a job, heating or still hot.
 
+<img src="../assets/img/prepare-drying.png" width="420" alt="Prepare drying dialog during a dry cycle, with countdown, Stop drying and E-STOP">
+
+The dialog stays open while the filament dries. It has its own **E-STOP**, because it covers
+the ones in the sidebar and the navbar.
+
 ### Emergency stop
 
 <img src="../assets/img/safety.png" width="588" alt="Safety subtab with Lock, Unlock and E-STOP">
 
-Available in the sidebar, the Safety subtab and optionally the navbar. It sends a single `work_on: false` frame, the same stop the device's own web interface uses, which also ends
+Available in the sidebar, the Safety subtab, the **Prepare drying** dialog and optionally the
+navbar. It sends a single `work_on: false` frame, the same stop the device's own web interface uses, which also ends
 a running dry cycle. A local safety lock is engaged; an admin must **Unlock** to resume.
 
 ### G-code control

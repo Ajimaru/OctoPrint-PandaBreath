@@ -19,3 +19,15 @@ def test_navbar_button_stays_red_under_the_pointer():
     assert all(s.strip().startswith("#navbar #navbar_plugin_") for s in hover)
     # The shorthand also removes the light gradient, background-color would not.
     assert re.search(r"\bbackground: #", declarations)
+
+
+def test_drying_dialog_has_its_own_button():
+    """The dialog covers the buttons of the page for the whole dry cycle."""
+    markup = (PACKAGE / "templates/pandabreath_tab.jinja2").read_text(encoding="utf-8")
+    dialog = markup[markup.index('id="pandabreath_prepare_drying_modal"') :]
+    footer = dialog[dialog.index('class="modal-footer"') :]
+    # In front of the parts that are only visible in one of the steps.
+    always_visible = footer[: footer.index("visible:")]
+
+    assert "click: confirmEmergencyStop" in always_visible
+    assert "enable:" not in always_visible

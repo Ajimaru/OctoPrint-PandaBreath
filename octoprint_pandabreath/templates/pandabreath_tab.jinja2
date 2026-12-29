@@ -554,6 +554,13 @@
                 </div>
             </div>
             <div class="modal-footer">
+                <!-- The dialog covers the E-STOP buttons of the page -->
+                <button class="btn btn-danger pandabreath-estop-btn-solid pull-left"
+                        title="{{ _('Panda Breath emergency stop') }}"
+                        data-bind="click: confirmEmergencyStop">
+                    <i class="fa fa-wind"></i>
+                    {{ _("E-STOP") }}
+                </button>
                 <!-- Checklist footer -->
                 <div data-bind="visible: !prepareDryingModalArmed() && !prepareDryingAskCloseConfirm()">
                     <button class="btn btn-warning"
