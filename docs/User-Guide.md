@@ -112,7 +112,7 @@ Only once telemetry is stable and the printer is bound:
 
 With write control validated, you can enable:
 
-- **G-code integration** (`M141`/`M191`) — see [Configuration](Configuration.md#g-code-integration-m141-m191).
+- **G-code integration** (`M141`/`M191`) — see [Configuration](Configuration.md#g-code-integration-m141--m191).
 - **Auto on/off** around prints.
 - The **MQTT bridge** — see [MQTT](MQTT.md).
 
