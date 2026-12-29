@@ -189,8 +189,12 @@
     line-height: 1;
     white-space: nowrap;
 }
-#navbar_plugin_pandabreath .pandabreath-estop-btn:hover {
+/* #navbar in front: OctoPrint's own hover style for navbar links contains that
+   id as well and would win with its light gradient. */
+#navbar #navbar_plugin_pandabreath .pandabreath-estop-btn:hover,
+#navbar #navbar_plugin_pandabreath .pandabreath-estop-btn:focus {
     background: #953b39;
+    filter: none;
     text-decoration: none;
 }
 #navbar_plugin_pandabreath .pandabreath-estop-btn i {
