@@ -597,23 +597,15 @@ $(function () {
         // 'connected' status push.
         self.reconnectPending = ko.observable(false);
 
-        // The chamber may only heat while the paired printer is bound
-        // (printer_state === 3). While binding (2) or unreachable (4) the
-        // backend forces a safety lock and refuses power-on; mirror that
-        // here so the UI explains why the power control is disabled. An
-        // unreported state (null, older firmware) is treated as ready.
+        // The chamber may only heat while the paired printer is bound. The
+        // backend decides when the link counts as lost (it sits out short
+        // losses) and then engages a safety lock; mirror that here so the UI
+        // explains why the power control is disabled.
         self.printerLinkReady = ko.pureComputed(function () {
-            var v = self.printerState();
-            if (v === null || v === undefined) return true;
-            return v === 3;
+            return self.lockReason() !== "printer_link";
         });
         self.controlsEnabled = ko.pureComputed(function () {
-            return (
-                !self.locked() &&
-                !self.observeOnly() &&
-                !self.reconnectPending() &&
-                self.printerLinkReady()
-            );
+            return !self.locked() && !self.observeOnly() && !self.reconnectPending();
         });
         // Heater-OFF is a write frame, so it stays disabled under
         // observe-only even though it is otherwise lock-bypass-safe.

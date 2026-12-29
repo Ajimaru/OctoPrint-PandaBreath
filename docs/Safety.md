@@ -35,6 +35,8 @@ to allow write control.
 The safety lock is a single internal flag that, when engaged, **forces the
 heater off and blocks power-on**. It can be triggered for five distinct
 reasons. Turning the heater **off** is always allowed regardless of the lock.
+Without the heater a running dry cycle ends as well; start it again once the lock
+is released and the power is back on.
 
 | Reason (`last_safety_reason`) | Trigger                                    | Releases                              |
 | ----------------------------- | ------------------------------------------ | ------------------------------------- |
@@ -42,7 +44,7 @@ reasons. Turning the heater **off** is always allowed regardless of the lock.
 | `estop`                       | Emergency stop                             | Manually, via Unlock                  |
 | `over_temp`                   | Chamber exceeded the configured `max_temp` | Manually, via Unlock                  |
 | `timeout`                     | Watchdog saw no data for `timeout_seconds` | Auto, on the next fresh status frame  |
-| `printer_link`                | Paired printer is binding or unreachable   | Auto, once the printer is bound again |
+| `printer_link`                | Printer never bound, or link lost for 30 s | Auto, once the printer is bound again |
 
 The two **auto-releasing** locks (`timeout`, `printer_link`) clear themselves
 when the underlying condition resolves. The three **manual** locks (`user`,
@@ -135,15 +137,23 @@ reports a `printer_state` in every status frame:
 | `4`             | Unreachable — printer cannot be reached | **Blocked** |
 | *(absent)*      | Older firmware that omits the field     | Not gated   |
 
-While the link is binding (2) or unreachable (4):
+A printer that has not been bound since the plugin started is blocked at once.
+**A link that was bound gets 30 seconds to come back**, because firmware V1.0.4
+can drop the connection to a Klipper printer several times a day and restores it
+after about 10 seconds. Until then the heater keeps its state and the controls
+stay usable; the status shows the printer as unreachable. The over-temperature
+cutoff, the watchdog and the emergency stop act without this delay.
+
+While the link counts as lost:
 
 - `set_heater(on=True)` is refused with **HTTP 423 (Locked)**.
-- If the heater was already running, the status loop engages a `printer_link`
+- If the heater was already running, the plugin engages a `printer_link`
   lock and **forces a `heater_off` frame** to the device.
 - The power-on control in the UI is disabled, with an explanatory warning.
 
 When the printer becomes bound (3) again, the `printer_link` lock
-auto-releases and power-on is permitted.
+auto-releases and power-on is permitted. The heater stays off until you switch
+it on again.
 
 ## Over-temperature cutoff
 

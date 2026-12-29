@@ -112,7 +112,7 @@ still subject to `max_temp` and the device limits.
 
 > [!WARNING]
 > **Subject to safety gates.** A G-code-driven target is applied through the same controller path as the
-> UI. If the safety lock is engaged or the printer link is not bound, the
+> UI. If the safety lock is engaged, also by a lost printer link, the
 > re-target is refused exactly as a manual change would be.
 
 This same `gcode.queuing` hook also enforces the printer-side half of the

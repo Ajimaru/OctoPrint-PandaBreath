@@ -83,6 +83,10 @@ flowchart TB
 - **Writes are gated** in the controller: observe-only (HTTP 409), the safety lock (HTTP
   423), the printer-link barrier and the device input limits. Emergency stop bypasses
   observe-only.
+- **Short losses of the printer link are waited out.** Moonraker pings its WebSocket clients
+  every 10 s. Firmware V1.0.4 sometimes closes its connection on such a ping and reconnects 10 s
+  later. A link that was bound therefore counts as lost only after `PRINTER_LINK_GRACE` (30 s);
+  every status frame and the watchdog check this.
 - **MQTT never carries safety frames.** A broker outage can never block a heater-off; the
   WebSocket stays the safety and setup path.
 - The **drying interlock** refuses print starts in `octoprint.server.api.before_request` (all

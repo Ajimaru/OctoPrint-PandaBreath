@@ -112,7 +112,7 @@ Only once telemetry is stable and the printer is bound:
 
 With write control validated, you can enable:
 
-- **G-code integration** (`M141`/`M191`) — see [Configuration](Configuration.md#g-code-integration-m141-m191).
+- **G-code integration** (`M141`/`M191`) — see [Configuration](Configuration.md#g-code-integration-m141--m191).
 - **Auto on/off** around prints.
 - The **MQTT bridge** — see [MQTT](MQTT.md).
 
@@ -231,14 +231,23 @@ link. While in this state the chamber **cannot heat** — this is by design (the
 
 #### Status shows "unreachable"
 
-The paired printer cannot be reached. Heating is blocked and any running
-heater is forced off. Restore the printer's network connection; the
-`printer_link` lock auto-releases once the device reports *bound* again.
+The paired printer cannot be reached. If the status is back to normal within 30
+seconds, there is nothing to do: firmware V1.0.4 can drop the connection to a
+Klipper printer for about 10 seconds, several times a day, and the plugin waits
+for it to come back.
+
+After 30 seconds heating is blocked and any running heater is forced off. Restore
+the printer's network connection; the `printer_link` lock auto-releases once the
+device reports *bound* again.
+
+Short losses are not in the log. To see them, set the level of
+`octoprint.plugins.pandabreath` to `DEBUG` under **Settings → Logging**.
 
 #### Power button is disabled with a warning
 
-This is expected when the printer link is binding or unreachable. The warning
-explains it: power is disabled until the paired printer is connected. See the
+This is expected when the printer was never bound, or its link has been down for
+more than 30 seconds. The warning explains it: power is disabled until the paired
+printer is connected. See the
 [printer-link barrier](Safety.md#printer-link-barrier).
 
 ### Heater shuts off unexpectedly
@@ -249,11 +258,12 @@ Check `last_safety_reason` (shown in the status / diagnostics):
 | -------------------------------------------- | ----------------------------------------- | ---------------------------------------------------------- |
 | `no data for … — locking` (`timeout`)        | Watchdog: no frames for `timeout_seconds` | Restore the connection; a fresh frame auto-clears the lock |
 | `chamber … exceeds hard limit` (`over_temp`) | Chamber exceeded `max_temp`               | Investigate the heat source, then **Unlock**               |
-| `printer link not bound` (`printer_link`)    | Printer binding/unreachable               | Restore the printer link; auto-clears when bound           |
+| `printer link not bound` (`printer_link`)    | Printer never bound, or lost for 30 s     | Restore the printer link; auto-clears when bound           |
 | `EMERGENCY STOP triggered` (`estop`)         | Emergency stop pressed                    | **Unlock** when ready                                      |
 
-See [Safety → Recovery checklist](Safety.md#recovery-checklist) for the full
-table.
+A lock that clears itself does not switch the heater on again, and a dry cycle
+that it ended has to be started anew. See
+[Safety → Recovery checklist](Safety.md#recovery-checklist) for the full table.
 
 ### MQTT problems
 
